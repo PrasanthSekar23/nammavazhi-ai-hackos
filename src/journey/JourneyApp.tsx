@@ -43,6 +43,8 @@ interface Attempt {
 
 interface State {
   readonly stage: Stage;
+  /** The inline eligibility result is a history stop, without changing the layout. */
+  readonly detailsResult: boolean;
   readonly question: ConfirmedAnswer | null;
   readonly details: Readonly<Record<string, string>>;
   readonly attempts: readonly Attempt[];
@@ -51,32 +53,38 @@ interface State {
   readonly done: readonly string[];
   /** Changes on "Start again" so the voice sessions restart clean. */
   readonly run: number;
-  /** Counts forward moves between screens (not a refresh restore): each one opens at the top. */
+  /** Counts screen moves, including Back/Forward (not a refresh restore). */
   readonly nav: number;
+  readonly ready: boolean;
+  /** Restoring history starts an idle voice session, never a recording or request. */
+  readonly visit: number;
 }
 
 type Action =
   | { readonly type: "go"; readonly stage: Stage }
   | { readonly type: "question"; readonly answer: ConfirmedAnswer }
-  | { readonly type: "detail"; readonly questionId: string; readonly optionId: string }
+  | { readonly type: "detail"; readonly questionId: string; readonly optionId: string; readonly complete?: boolean }
   | { readonly type: "checking"; readonly answer: ConfirmedAnswer }
+  | { readonly type: "cancel-check" }
   | { readonly type: "checked"; readonly answer: ConfirmedAnswer; readonly result: TeachBackResponse | null }
   | { readonly type: "restart" }
   | { readonly type: "toggle"; readonly item: string; readonly checked: boolean }
-  | { readonly type: "restore"; readonly state: Pick<State, "stage" | "question" | "details" | "attempts" | "done"> };
+  | { readonly type: "restore"; readonly state: SavedJourney; readonly navigation?: boolean };
 
-const initial: State = { stage: "welcome", question: null, details: {}, attempts: [], checking: false, done: [], run: 0, nav: 0 };
+const initial: State = { stage: "welcome", detailsResult: false, question: null, details: {}, attempts: [], checking: false, done: [], run: 0, nav: 0, ready: false, visit: 0 };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "go":
-      return { ...state, stage: action.stage, nav: state.nav + 1 };
+      return { ...state, stage: action.stage, detailsResult: false, checking: false, nav: state.nav + 1 };
     case "question":
-      return { ...state, question: action.answer, stage: "topic", nav: state.nav + 1 };
+      return { ...state, question: action.answer, stage: "topic", detailsResult: false, checking: false, nav: state.nav + 1 };
     case "detail":
-      return { ...state, details: { ...state.details, [action.questionId]: action.optionId } };
+      return { ...state, details: { ...state.details, [action.questionId]: action.optionId }, detailsResult: action.complete ?? state.detailsResult };
     case "checking":
       return { ...state, checking: true };
+    case "cancel-check":
+      return state.checking ? { ...state, checking: false } : state;
     case "checked":
       return {
         ...state,
@@ -84,14 +92,14 @@ function reducer(state: State, action: Action): State {
         attempts: [...state.attempts, { answer: action.answer, result: action.result, failed: action.result === null }],
       };
     case "restart":
-      return { ...initial, run: state.run + 1, nav: state.nav + 1 };
+      return { ...initial, ready: true, run: state.run + 1, nav: state.nav + 1, visit: state.visit + 1 };
     case "toggle":
       return {
         ...state,
         done: action.checked ? [...new Set([...state.done, action.item])] : state.done.filter((item) => item !== action.item),
       };
     case "restore":
-      return { ...state, ...action.state, checking: false };
+      return { ...state, ...action.state, checking: false, ready: true, visit: state.visit + 1, nav: state.nav + (action.navigation ? 1 : 0) };
   }
 }
 
@@ -119,32 +127,181 @@ const answerSchema = z.object({
 });
 const savedSchema = z.object({
   stage: z.enum(["welcome", "ask", "topic", "details", "explain", "teach", "act"]),
+  detailsResult: z.boolean().default(false),
   question: answerSchema.nullable(),
   details: z.record(z.string().max(40), z.string().max(40)),
   attempts: z.array(z.object({ answer: answerSchema, result: teachBackResponseSchema.nullable(), failed: z.boolean() })).max(20),
   done: z.array(z.string().max(60)).max(50).default([]),
 });
 
-function useSavedJourney(state: State, dispatch: (action: Action) => void) {
-  const restored = useRef(false);
-  useEffect(() => {
-    if (restored.current) return;
-    restored.current = true;
-    try {
-      const parsed = savedSchema.safeParse(JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? "null"));
-      if (parsed.success && parsed.data.stage !== "welcome") dispatch({ type: "restore", state: parsed.data });
-    } catch {
-      // Nothing usable saved.
+type SavedJourney = z.infer<typeof savedSchema>;
+const HISTORY_KEY = "nammavazhiJourney";
+const HISTORY_STORAGE_KEY = "nammavazhi.history.v1";
+const historySchema = z.record(z.string(), savedSchema);
+const markerSchema = z.object({ version: z.literal(1), id: z.string() });
+
+/**
+ * An opaque, random history-entry ID. crypto.randomUUID exists only in secure contexts
+ * (https, localhost), so it would crash the page on a plain-HTTP network address;
+ * crypto.getRandomValues is available everywhere.
+ */
+function newEntryId(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Where the reader was on a screen before following an in-page link (e.g. Sources). */
+const SCROLL_KEY = "nammavazhiScrollY";
+
+/** Browser history state without the saved scroll position, so it is never copied to other entries. */
+function withoutScroll(state: unknown): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...(state as Record<string, unknown> | null) };
+  delete copy[SCROLL_KEY];
+  return copy;
+}
+
+function savedJourney(state: State): SavedJourney {
+  const { stage, detailsResult, question, details, attempts, done } = state;
+  return { stage, detailsResult, question, details: { ...details }, attempts: [...attempts], done: [...done] };
+}
+
+/** Keep only opaque IDs in browser history, so clearing answers also clears old snapshots. */
+function useSavedJourney(state: State, dispatch: (action: Action) => void, cancelPending: () => void) {
+  const history = useRef<{
+    entries: Record<string, SavedJourney>;
+    id: string;
+    restoring: boolean;
+    previous: SavedJourney | null;
+    run: number;
+    browserState: Record<string, unknown>;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    // These screens share a URL. Native scroll restoration would otherwise overwrite
+    // the question/result positioning after our popstate handler has restored the view.
+    const scrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    if (!history.current) {
+      let entries: Record<string, SavedJourney> = {};
+      let legacy: SavedJourney | null = null;
+      try {
+        const parsed = historySchema.safeParse(JSON.parse(window.sessionStorage.getItem(HISTORY_STORAGE_KEY) ?? "null"));
+        if (parsed.success) entries = parsed.data;
+        const saved = savedSchema.safeParse(JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? "null"));
+        if (saved.success) legacy = saved.data;
+      } catch {
+        // Storage disabled or corrupt: history still works in memory for this document.
+      }
+      const marker = markerSchema.safeParse(window.history.state?.[HISTORY_KEY]);
+      // An old/cleared history entry must never resurrect the latest unrelated journey.
+      const restored = marker.success ? entries[marker.data.id] : legacy;
+      history.current = { entries, id: marker.success ? marker.data.id : newEntryId(), restoring: true, previous: null, run: 0, browserState: { ...window.history.state } };
+      dispatch({ type: "restore", state: restored ?? savedJourney(initial) });
     }
-  }, [dispatch]);
-  useEffect(() => {
-    if (!restored.current) return;
+    // Manual restoration above also stops the browser from restoring the position for
+    // in-page links on the same screen, so remember it before such a link is followed...
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("a[href^='#']")) return;
+      window.history.replaceState({ ...window.history.state, [SCROLL_KEY]: window.scrollY }, "");
+    };
+    // ...and put the reader back there (or at the link's target) when Back/Forward stays on this screen.
+    const restoreSameScreenScroll = () => {
+      const saved = (window.history.state as Record<string, unknown> | null)?.[SCROLL_KEY];
+      if (typeof saved === "number") window.scrollTo({ top: saved, behavior: "instant" });
+      else if (window.location.hash) {
+        document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    };
+    const onPopState = () => {
+      const current = history.current!;
+      const marker = markerSchema.safeParse(window.history.state?.[HISTORY_KEY]);
+      // Fragment links (including Next's sources link) may omit custom state. They
+      // remain on this screen; adopt the current marker without adding an entry.
+      if (!marker.success) {
+        window.history.replaceState({ ...withoutScroll(current.browserState), ...window.history.state, [HISTORY_KEY]: { version: 1, id: current.id } }, "");
+        restoreSameScreenScroll();
+        return;
+      }
+      if (marker.data.id === current.id) {
+        restoreSameScreenScroll();
+        return;
+      }
+      cancelPending();
+      current.id = marker.success ? marker.data.id : newEntryId();
+      current.restoring = true;
+      let restored = current.entries[current.id] ?? savedJourney(initial);
+      // Questions and their inline result share the same editable answers. Edits made
+      // while looking at the result must also survive a return to the questions.
+      if (restored.stage === "details" && current.previous?.stage === "details") {
+        restored = { ...restored, details: current.previous.details };
+      }
+      dispatch({ type: "restore", state: restored, navigation: true });
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      const current = history.current!;
+      // Another document (e.g. a language switch) may have cleared this tab's answers
+      // while this one was frozen in the browser's back/forward cache.
+      try {
+        const parsed = historySchema.safeParse(JSON.parse(window.sessionStorage.getItem(HISTORY_STORAGE_KEY) ?? "null"));
+        current.entries = parsed.success ? parsed.data : {};
+      } catch {
+        // Storage disabled: retain the in-memory entries for this document.
+      }
+      cancelPending();
+      const marker = markerSchema.safeParse(window.history.state?.[HISTORY_KEY]);
+      current.id = marker.success ? marker.data.id : newEntryId();
+      current.restoring = true;
+      dispatch({ type: "restore", state: current.entries[current.id] ?? savedJourney(initial), navigation: true });
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("pageshow", onPageShow);
+      window.history.scrollRestoration = scrollRestoration;
+    };
+  }, [dispatch, cancelPending]);
+
+  useLayoutEffect(() => {
+    const current = history.current;
+    // Hydration must not overwrite a saved snapshot with the initial welcome state.
+    if (!current || !state.ready) return;
+    const saved = savedJourney(state);
+    let push = false;
+    if (state.run !== current.run) {
+      current.entries = {};
+      current.id = newEntryId();
+      current.run = state.run;
+    } else if (!current.restoring && current.previous) {
+      push = saved.stage !== current.previous.stage || saved.detailsResult !== current.previous.detailsResult;
+      if (push && saved.stage === "details" && current.previous.stage === "details") {
+        // The question entry must include the final answer before opening the inline result.
+        current.entries[current.id] = { ...saved, detailsResult: false };
+      }
+      if (push) {
+        // A fragment visit may have happened since the last state change. Label the
+        // outgoing entry before pushing so Back still knows which screen it belongs to.
+        window.history.replaceState({ ...current.browserState, ...window.history.state, [HISTORY_KEY]: { version: 1, id: current.id } }, "");
+        current.id = newEntryId();
+      }
+    }
+    current.entries[current.id] = saved;
+    current.previous = saved;
+    current.restoring = false;
+    // Preserve Next's history metadata and the existing URL/query/hash.
+    // A new screen's entry must not inherit the previous screen's saved scroll position.
+    const entry = { ...(push ? withoutScroll(window.history.state) : window.history.state), [HISTORY_KEY]: { version: 1, id: current.id } };
+    if (push) window.history.pushState(entry, "");
+    else window.history.replaceState(entry, "");
+    current.browserState = entry;
     try {
-      const { stage, question, details, attempts, done } = state;
-      if (stage === "welcome") window.sessionStorage.removeItem(STORAGE_KEY);
-      else window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ stage, question, details, attempts, done }));
+      window.sessionStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(current.entries));
+      if (saved.stage === "welcome") window.sessionStorage.removeItem(STORAGE_KEY);
+      else window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch {
-      // Storage disabled: the journey still works, it just does not survive a refresh.
+      // Back/Forward still work in memory; reload restoration requires sessionStorage.
     }
   }, [state]);
 }
@@ -155,7 +312,7 @@ const DECISION_CLEARANCE_PX = 16;
 /**
  * A new screen opens at its top, with focus on its heading so screen readers announce it.
  * Focus is left alone when the user is deliberately in the voice bar (recording, typing) or
- * a dialog. A refresh restore is not a move, so the browser's own behaviour applies there.
+ * a dialog. A refresh restore does not move focus.
  */
 function useOpenAtTop(nav: number) {
   useLayoutEffect(() => {
@@ -189,13 +346,33 @@ function useOpenAtTop(nav: number) {
 
 export function JourneyApp({ locale, pack, speechMode }: JourneyAppProps) {
   const [state, dispatch] = useReducer(reducer, initial);
-  useSavedJourney(state, dispatch);
+  const pending = useRef<AbortController | null>(null);
+  const evaluated = useRef(new Set<string>());
+  const cancelPending = useCallback(() => {
+    pending.current?.abort();
+    pending.current = null;
+  }, []);
+  useSavedJourney(state, dispatch, cancelPending);
+  useLayoutEffect(() => cancelPending, [state.stage, state.run, state.visit, cancelPending]);
+  useEffect(() => {
+    const onPageHide = () => {
+      cancelPending();
+      dispatch({ type: "cancel-check" });
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, [cancelPending]);
   useOpenAtTop(state.nav);
   const t = translator(locale);
   const group = state.stage === "teach" ? "teach" : "ask";
 
   const evaluate = useCallback(
     async (answer: ConfirmedAnswer) => {
+      if (evaluated.current.has(answer.id)) return;
+      cancelPending();
+      evaluated.current.add(answer.id);
+      const request = new AbortController();
+      pending.current = request;
       dispatch({ type: "checking", answer });
       let result: TeachBackResponse | null = null;
       try {
@@ -205,15 +382,18 @@ export function JourneyApp({ locale, pack, speechMode }: JourneyAppProps) {
           headers: { "Content-Type": "application/json" },
           body,
           cache: "no-store",
+          signal: request.signal,
         });
         const parsed = teachBackResponseSchema.safeParse(response.ok ? await response.json() : null);
         result = parsed.success ? parsed.data : null;
       } catch {
         result = null;
       }
+      if (request.signal.aborted || pending.current !== request) return;
+      pending.current = null;
       dispatch({ type: "checked", answer, result });
     },
-    [],
+    [cancelPending],
   );
 
   const onConfirmed = useCallback(
@@ -268,7 +448,7 @@ export function JourneyApp({ locale, pack, speechMode }: JourneyAppProps) {
 
   return (
     <VoiceLabProvider
-      key={`${locale}-${group}-${state.run}`}
+      key={`${locale}-${group}-${state.run}-${state.visit}`}
       locale={locale}
       purpose={group === "teach" ? "teachback" : "intake"}
       storeKey={`journey-${group}`}
@@ -289,7 +469,7 @@ export function JourneyApp({ locale, pack, speechMode }: JourneyAppProps) {
         voiceBar={state.stage === "welcome" ? undefined : <LabVoiceBar />}
         bleed={state.stage === "welcome"}
       >
-        <div className={state.stage === "welcome" ? styles.welcomeStage : styles.flow} data-stage={state.stage}>
+        <div className={state.stage === "welcome" ? styles.welcomeStage : styles.flow} data-stage={state.stage} data-details-view={state.stage === "details" ? (state.detailsResult ? "result" : "questions") : undefined}>
           {state.stage === "welcome" ? (
             <Welcome locale={locale} pack={pack} onType={() => dispatch({ type: "go", stage: "ask" })} onStart={() => dispatch({ type: "go", stage: "ask" })} />
           ) : null}
@@ -309,7 +489,8 @@ export function JourneyApp({ locale, pack, speechMode }: JourneyAppProps) {
               locale={locale}
               pack={pack}
               details={state.details}
-              onChoose={(questionId, optionId) => dispatch({ type: "detail", questionId, optionId })}
+              showResult={state.detailsResult}
+              onChoose={(questionId, optionId) => dispatch({ type: "detail", questionId, optionId, complete: pack.intake.every((question) => question.id === questionId || Boolean(state.details[question.id])) })}
               onNext={() => dispatch({ type: "go", stage: "explain" })}
             />
           ) : null}
@@ -544,12 +725,14 @@ function Details({
   locale,
   pack,
   details,
+  showResult,
   onChoose,
   onNext,
 }: {
   readonly locale: Locale;
   readonly pack: JourneyPack;
   readonly details: Readonly<Record<string, string>>;
+  readonly showResult: boolean;
   readonly onChoose: (questionId: string, optionId: string) => void;
   readonly onNext: () => void;
 }) {
@@ -557,11 +740,9 @@ function Details({
   const complete = pack.intake.every((question) => details[question.id]);
   const { outcome, notes } = outcomeOf(pack, details);
   const result = useRef<HTMLElement>(null);
-  const wasComplete = useRef(complete);
   useEffect(() => {
-    if (complete && !wasComplete.current) result.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
-    wasComplete.current = complete;
-  }, [complete]);
+    if (complete && showResult) result.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [complete, showResult]);
   return (
     <>
       <header className={styles.pageHeader}>
