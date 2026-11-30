@@ -147,3 +147,16 @@ Another local project (with its own database containers) uses the same Docker De
 4. Optional, judging layout (all interfaces): `docker compose down`, then `Remove-Item Env:NAMMAVAZHI_HOST_BIND`, then `docker compose up -d`. Check that `http://127.0.0.1:3300/api/health` still answers, then `docker compose down` again.
 5. Stop only this project: `docker compose down` (without `-v`, so the ledger volume is kept). Do not prune; a previous untagged image may remain and can be removed later by its id, only if the owner asks.
 6. Record the results in the table above (date, image size, health output). This is what the judges' `docker compose up` will run.
+
+## Cloud verification (GitHub Actions)
+
+To check Docker Compose without starting Docker Desktop on the owner's computer (another local project depends on it), `.github/workflows/docker-verification.yml` runs the same steps on a temporary GitHub-hosted Linux runner (`ubuntu-24.04`, free for public repositories). It runs only when triggered manually (Actions → Docker verification → Run workflow), with read-only permissions and no secrets.
+
+It validates the compose file, builds the image from the committed source, starts only NammaVazhi on `127.0.0.1:3300` in demo mode, and waits for the healthcheck. It then checks:
+
+- the health endpoint reports demo mode;
+- the Tamil Welcome page loads;
+- the container runs as a non-root user, with no `.env` file in the image;
+- an API-level demo journey (no browser): a simulated transcript, the demonstration tone, and rule-based teach-back verdicts for a wrong and a right answer.
+
+Finally it removes the test project's container, network and volume on the runner. No provider is called.

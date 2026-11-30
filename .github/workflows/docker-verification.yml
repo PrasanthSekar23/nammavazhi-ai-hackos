@@ -1,0 +1,124 @@
+# Docker Compose verification on a temporary GitHub-hosted Linux runner (never the owner's
+# computer). Manual trigger only. No secrets: the app runs in no-key demo (mock) mode, so it
+# makes no provider calls. Everything it starts is removed when the job ends.
+name: Docker verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-verification
+  cancel-in-progress: false
+
+jobs:
+  docker-compose:
+    name: Build and run with Docker Compose (demo mode)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Project-scoped settings, as in docs/submission/docker.md: localhost-only, port 3300,
+      # demo mode. No Sarvam key is set anywhere.
+      NAMMAVAZHI_HOST_BIND: 127.0.0.1
+      NAMMAVAZHI_HOST_PORT: "3300"
+      NAMMAVAZHI_PROVIDER_MODE: mock
+      BASE: http://127.0.0.1:3300
+    steps:
+      - name: Check out the committed source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Docker and Compose are available
+        run: |
+          docker version --format 'Docker engine {{.Server.Version}}'
+          docker compose version
+
+      - name: Validate docker compose config
+        run: |
+          docker compose config --quiet
+          docker compose config --format json | jq '{name, ports: .services.nammavazhi.ports, restart: .services.nammavazhi.restart, mode: .services.nammavazhi.environment.NAMMAVAZHI_PROVIDER_MODE}'
+          test "$(docker compose config --format json | jq -r '.name')" = "nammavazhi"
+
+      - name: Build the image from the committed source
+        run: docker compose build
+
+      - name: Start only NammaVazhi
+        run: |
+          docker compose up -d
+          docker compose ps
+
+      - name: Wait for the container to be healthy (up to 3 minutes)
+        run: |
+          id=$(docker compose ps -q nammavazhi)
+          for i in $(seq 1 36); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' "$id")
+            echo "health: $status"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::container did not become healthy"
+          exit 1
+
+      - name: Health endpoint reports demo mode
+        run: |
+          curl -fsS "$BASE/api/health" | tee health.json
+          echo
+          jq -e '.status == "ok" and .phase == "round-2" and .mode == "mock"' health.json
+          jq -e '[.providers[].source] | all(. == "mock")' health.json
+          jq -e 'has("liveBudget") | not' health.json
+
+      - name: Welcome page responds
+        run: |
+          code=$(curl -sS -o welcome.html -w '%{http_code}' "$BASE/?lang=ta")
+          echo "HTTP $code, $(wc -c < welcome.html) bytes"
+          test "$code" = "200"
+          grep -q 'புரிந்துகொள்ளுங்கள்' welcome.html && echo "Tamil welcome headline present"
+          grep -q 'data-mode="mock"' welcome.html && echo "demo-mode badge present"
+
+      - name: Runs as a non-root user, with no .env file in the image
+        run: |
+          docker compose exec -T nammavazhi id
+          test "$(docker compose exec -T nammavazhi id -u)" != "0"
+          found=$(docker compose exec -T nammavazhi sh -c "find /app -maxdepth 3 -name '.env*' | wc -l")
+          echo ".env files in /app: $found"
+          test "$found" = "0"
+
+      - name: Demo journey through the API (no browser, no provider)
+        run: |
+          set -e
+          # 1. A spoken question: a 1 s synthetic WAV gets a SIMULATED transcript.
+          python3 - <<'PY'
+          import math, struct, wave
+          with wave.open("question.wav", "wb") as w:
+              w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+              w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * 220 * i / 16000))) for i in range(16000)))
+          PY
+          curl -fsS -F "audio=@question.wav;type=audio/wav" -F language=ta-IN -F purpose=intake -F durationMs=1000 "$BASE/api/stt" > stt.json
+          jq '{source, simulated, transcript}' stt.json
+          jq -e '.source == "mock" and .simulated == true' stt.json
+
+          # 2. The explanation is "spoken": in demo mode a labelled demonstration tone.
+          curl -fsS -H 'Content-Type: application/json' -d '{"text":"Pudhumai Penn","language":"ta-IN"}' "$BASE/api/tts" > tts.json
+          jq '{source, kind, notice}' tts.json
+          jq -e '.source == "mock" and .kind == "demonstrationTone"' tts.json
+
+          # 3. Teach-back, wrong answer first, then the right one (rule-based checker, not AI).
+          curl -fsS -H 'Content-Type: application/json' -d '{"answer":"Girls from private schools also get 1,000 rupees every month.","language":"en-IN"}' "$BASE/api/teach-back" > wrong.json
+          jq '{verdict, method, source}' wrong.json
+          jq -e '.verdict == "MISUNDERSTOOD" and .method == "rules" and .source == "mock"' wrong.json
+          curl -fsS -H 'Content-Type: application/json' -d '{"answer":"Girls who studied in government schools get 1,000 rupees every month in their own bank account.","language":"en-IN"}' "$BASE/api/teach-back" > right.json
+          jq '{verdict, method, source}' right.json
+          jq -e '.verdict == "UNDERSTOOD" and .method == "rules" and .source == "mock"' right.json
+
+      - name: Diagnostics (only on failure)
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --no-color --tail 200 nammavazhi || true
+
+      - name: Clean up this project's resources on the runner
+        if: always()
+        run: docker compose down --volumes --remove-orphans
