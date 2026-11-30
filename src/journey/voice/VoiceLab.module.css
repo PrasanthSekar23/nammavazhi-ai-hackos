@@ -1,0 +1,25 @@
+/* Small pieces the Voice Lab renders in the content (moved from the prototype screens). */
+.withStatus {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nv-space-1);
+}
+
+/* Always rendered (even when empty) so screen readers announce the message when it appears. */
+.statusText {
+  color: var(--nv-color-leaf);
+  font-size: var(--nv-text-sm);
+}
+
+/* Mock mode: "listen" plays a demonstration sound, and the page says so next to the action. */
+.caption {
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+@media print {
+  .caption {
+    display: none;
+  }
+}

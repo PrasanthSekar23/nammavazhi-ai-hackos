@@ -1,0 +1,248 @@
+/*
+ * The verdict is the one raised surface on the teach-back screen. Phones: glyph above the
+ * content. From 600 px: glyph in its own column so every line shares one left edge.
+ */
+.panel {
+  --tone: var(--nv-color-primary);
+  --tint: var(--nv-color-indigo-tint);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nv-space-4);
+  padding: var(--nv-space-5);
+  border-radius: var(--nv-radius-lg);
+  background: var(--nv-color-surface);
+  border: 1px solid var(--nv-color-divider);
+  box-shadow: var(--nv-shadow-raise);
+}
+
+@media (min-width: 37.5em) {
+  .panel {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: var(--nv-space-5);
+    padding: var(--nv-space-8);
+  }
+}
+
+/* Understanding (full or partial) is mango-leaf green; a correction is indigo; unclear is neutral. */
+.panel[data-verdict="UNDERSTOOD"],
+.panel[data-verdict="PARTIAL"] {
+  --tone: var(--nv-color-leaf);
+  --tint: var(--nv-color-leaf-tint);
+}
+
+.panel[data-verdict="MISUNDERSTOOD"] {
+  --tone: var(--nv-color-primary);
+  --tint: var(--nv-color-indigo-tint);
+}
+
+.panel[data-verdict="UNCLEAR"] {
+  --tone: var(--nv-color-ink-muted);
+  --tint: var(--nv-color-surface-sunken);
+}
+
+.glyph {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.fill {
+  fill: var(--tone);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+}
+
+.dotted {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.1 5.2;
+  stroke-linecap: round;
+}
+
+.mark {
+  fill: none;
+  stroke: var(--nv-color-surface);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.markLine {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.markFill {
+  fill: var(--tone);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-5);
+  min-width: 0;
+}
+
+.headings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-2);
+}
+
+.title {
+  font-size: calc(var(--nv-text-2xl) * var(--nv-heading-scale));
+}
+
+.body {
+  font-size: var(--nv-text-lg);
+}
+
+/* Correction: what you said, then what the reviewed fact says. */
+.correction {
+  display: grid;
+  gap: var(--nv-space-3);
+  margin: 0;
+}
+
+.correction dt {
+  margin-bottom: var(--nv-space-1);
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+.correction dd {
+  margin: 0;
+  font-size: var(--nv-text-md);
+}
+
+.said dd {
+  padding-inline-start: var(--nv-space-3);
+  border-inline-start: 3px solid var(--nv-color-turmeric-strong);
+}
+
+.factSays {
+  padding: var(--nv-space-3) var(--nv-space-4);
+  border-radius: var(--nv-radius-md);
+  background: var(--tint);
+}
+
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidenceItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nv-space-3);
+  align-items: start;
+}
+
+.evidenceIcon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+
+.evidenceIcon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.evidenceItem[data-evidence="supported"] .evidenceIcon {
+  background: var(--nv-color-leaf-tint);
+  color: var(--nv-color-leaf);
+}
+
+.evidenceItem[data-evidence="missing"] .evidenceIcon,
+.evidenceItem[data-evidence="notChecked"] .evidenceIcon {
+  background: var(--nv-color-surface-sunken);
+  color: var(--nv-color-ink-muted);
+}
+
+.evidenceItem[data-evidence="contradicted"] .evidenceIcon {
+  background: var(--nv-color-indigo-tint);
+  color: var(--nv-color-primary);
+}
+
+.evidenceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--nv-text-md);
+}
+
+/* Small labels stay quiet: body face, muted, so headings and content lead. */
+.evidenceStatus {
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+  line-height: var(--nv-leading-tight);
+}
+
+.factLink {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  border-radius: var(--nv-radius-pill);
+  background: var(--nv-color-indigo-tint);
+  color: var(--nv-color-primary);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-xs);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 0.1em;
+}
+
+.followUp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-1);
+  padding: var(--nv-space-3) var(--nv-space-4);
+  border-radius: var(--nv-radius-md);
+  background: var(--tint);
+}
+
+.followUpLabel {
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+.followUpQuestion {
+  font-family: var(--nv-font-display);
+  font-size: calc(var(--nv-text-xl) * var(--nv-heading-scale));
+  font-weight: 600;
+  line-height: var(--nv-leading-heading);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nv-space-3);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nv-space-1) var(--nv-space-2);
+  padding-top: var(--nv-space-3);
+  border-top: 1px solid var(--nv-color-divider);
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}

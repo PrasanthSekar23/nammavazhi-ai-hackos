@@ -1,0 +1,124 @@
+/* Generated from src/core/design/tokens.ts by `npm run tokens`. Do not edit by hand. */
+
+:root {
+  --nv-color-canvas: #F7F7F3;
+  --nv-color-surface: #FFFFFF;
+  --nv-color-surface-sunken: #EFEFE8;
+  --nv-color-ink: #161A33;
+  --nv-color-ink-muted: #4F5470;
+  --nv-color-border: #80849A;
+  --nv-color-divider: #DCDCD3;
+  --nv-color-primary: #2B3990;
+  --nv-color-primary-hover: #222D78;
+  --nv-color-on-primary: #FFFFFF;
+  --nv-color-indigo-tint: #E7E9F5;
+  --nv-color-dawn: #1B2140;
+  --nv-color-dawn-raised: #262D52;
+  --nv-color-on-dawn: #F7F7F3;
+  --nv-color-on-dawn-muted: #B9BEDA;
+  --nv-color-turmeric: #E8A317;
+  --nv-color-turmeric-strong: #A87400;
+  --nv-color-turmeric-tint: #FBF0D4;
+  --nv-color-on-turmeric: #161A33;
+  --nv-color-leaf: #2F6B3F;
+  --nv-color-leaf-tint: #E4EFE6;
+  --nv-color-leaf-on-dawn: #7FC79A;
+  --nv-color-kumkum: #B1251B;
+  --nv-color-kumkum-tint: #FAE8E5;
+  --nv-color-kumkum-on-dawn: #FF9A8F;
+  --nv-text-xs: 0.8125rem;
+  --nv-text-sm: 0.875rem;
+  --nv-text-md: 1rem;
+  --nv-text-lg: 1.125rem;
+  --nv-text-xl: 1.375rem;
+  --nv-text-2xl: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+  --nv-text-3xl: clamp(1.75rem, 1.35rem + 1.8vw, 2.625rem);
+  --nv-text-display: clamp(2.125rem, 1.45rem + 3vw, 4rem);
+  --nv-space-1: 0.25rem;
+  --nv-space-2: 0.5rem;
+  --nv-space-3: 0.75rem;
+  --nv-space-4: 1rem;
+  --nv-space-5: 1.25rem;
+  --nv-space-6: 1.5rem;
+  --nv-space-8: 2rem;
+  --nv-space-10: 2.5rem;
+  --nv-space-12: 3rem;
+  --nv-space-16: 4rem;
+  --nv-space-20: 5rem;
+  --nv-space-24: 6rem;
+  --nv-radius-xs: 6px;
+  --nv-radius-sm: 10px;
+  --nv-radius-md: 16px;
+  --nv-radius-lg: 24px;
+  --nv-radius-xl: 32px;
+  --nv-radius-pill: 999px;
+  --nv-duration-instant: 80ms;
+  --nv-duration-fast: 160ms;
+  --nv-duration-base: 240ms;
+  --nv-duration-slow: 400ms;
+  --nv-duration-draw: 1200ms;
+  --nv-duration-trace: 1600ms;
+  --nv-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nv-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --nv-ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --nv-size-target-min: 3rem;
+  --nv-size-top-bar: 3.5rem;
+  --nv-size-voice-bar: 5.625rem;
+  --nv-size-voice-bar-compact: 4rem;
+  --nv-size-mic: 3rem;
+  --nv-size-ring: 3.75rem;
+  --nv-size-mic-compact: 2.25rem;
+  --nv-size-ring-compact: 3.5rem;
+  --nv-size-measure: 38rem;
+  --nv-size-column: 45rem;
+  --nv-size-aside: 20rem;
+  --nv-size-shell: 80rem;
+  --nv-shadow-raise: 0 0.125rem 0.5rem rgba(22, 26, 51, 0.08);
+  --nv-shadow-bar: 0 0.75rem 2rem rgba(22, 26, 51, 0.12);
+  --nv-shadow-sheet: 0 -0.5rem 2rem rgba(22, 26, 51, 0.18);
+  --nv-z-sticky: 10;
+  --nv-z-bar: 20;
+  --nv-z-overlay: 100;
+  --nv-font-native-system: system-ui, "Nirmala UI", "Noto Sans Tamil", "Noto Sans Devanagari", "Tamil Sangam MN", "Kohinoor Devanagari", sans-serif;
+  --nv-leading-body: 1.5;
+  --nv-leading-heading: 1.2;
+  --nv-leading-display: 1.08;
+  --nv-leading-tight: 1.25;
+  --nv-display-scale: 1;
+  --nv-heading-scale: 1;
+  --nv-font-display: var(--nv-font-anek-latin-ext), var(--nv-font-anek-latin), system-ui, sans-serif;
+  --nv-font-text: var(--nv-font-mukta-latin-ext), var(--nv-font-mukta-latin), system-ui, sans-serif;
+}
+
+:lang(en) {
+  --nv-leading-body: 1.5;
+  --nv-leading-heading: 1.2;
+  --nv-leading-display: 1.08;
+  --nv-leading-tight: 1.25;
+  --nv-display-scale: 1;
+  --nv-heading-scale: 1;
+  --nv-font-display: var(--nv-font-anek-latin-ext), var(--nv-font-anek-latin), system-ui, sans-serif;
+  --nv-font-text: var(--nv-font-mukta-latin-ext), var(--nv-font-mukta-latin), system-ui, sans-serif;
+}
+
+:lang(ta) {
+  --nv-leading-body: 1.7;
+  --nv-leading-heading: 1.4;
+  --nv-leading-display: 1.32;
+  --nv-leading-tight: 1.45;
+  --nv-display-scale: 0.84;
+  --nv-heading-scale: 0.92;
+  --nv-font-display: var(--nv-font-anek-tamil), var(--nv-font-anek-latin-ext), var(--nv-font-anek-latin), "Nirmala UI", "Noto Sans Tamil", "Tamil Sangam MN", sans-serif;
+  --nv-font-text: var(--nv-font-mukta-malar-tamil), var(--nv-font-mukta-latin-ext), var(--nv-font-mukta-latin), "Nirmala UI", "Noto Sans Tamil", "Tamil Sangam MN", sans-serif;
+}
+
+:lang(hi) {
+  --nv-leading-body: 1.65;
+  --nv-leading-heading: 1.35;
+  --nv-leading-display: 1.32;
+  --nv-leading-tight: 1.4;
+  --nv-display-scale: 0.94;
+  --nv-heading-scale: 1;
+  --nv-font-display: var(--nv-font-anek-devanagari), var(--nv-font-anek-latin-ext), var(--nv-font-anek-latin), "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+  --nv-font-text: var(--nv-font-mukta-devanagari), var(--nv-font-mukta-latin-ext), var(--nv-font-mukta-latin), "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+}

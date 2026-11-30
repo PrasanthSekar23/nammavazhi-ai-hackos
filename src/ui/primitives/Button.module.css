@@ -1,0 +1,110 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nv-space-2);
+  min-height: var(--nv-size-target-min);
+  min-width: var(--nv-size-target-min);
+  padding: var(--nv-space-2) var(--nv-space-5);
+  border: 1.5px solid transparent;
+  border-radius: var(--nv-radius-pill);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-md);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+  text-align: center;
+  text-decoration: none;
+  /* Labels wrap rather than truncate: Tamil and Hindi labels can be long. */
+  white-space: normal;
+  /* "anywhere": with very large text a single long word may break, instead of the button
+     growing wider than the screen. At normal sizes labels wrap between words as before. */
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  transition:
+    background-color var(--nv-duration-fast) var(--nv-ease-standard),
+    border-color var(--nv-duration-fast) var(--nv-ease-standard),
+    transform var(--nv-duration-instant) var(--nv-ease-standard);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button[aria-disabled="true"],
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.lg {
+  min-height: 3.5rem;
+  padding: var(--nv-space-3) var(--nv-space-6);
+  font-size: var(--nv-text-lg);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.primary {
+  background: var(--nv-color-primary);
+  color: var(--nv-color-on-primary);
+}
+
+.primary:hover {
+  background: var(--nv-color-primary-hover);
+}
+
+.accent {
+  background: var(--nv-color-turmeric);
+  color: var(--nv-color-on-turmeric);
+}
+
+.accent:hover {
+  background: color-mix(in srgb, var(--nv-color-turmeric) 88%, var(--nv-color-ink));
+}
+
+.secondary {
+  background: transparent;
+  border-color: var(--nv-color-border);
+  color: var(--nv-color-ink);
+}
+
+.secondary:hover {
+  background: var(--nv-color-surface-sunken);
+}
+
+.quiet {
+  padding-inline: var(--nv-space-3);
+  background: transparent;
+  color: var(--nv-color-primary);
+}
+
+.quiet:hover {
+  background: var(--nv-color-indigo-tint);
+}
+
+.danger {
+  padding-inline: var(--nv-space-3);
+  background: transparent;
+  color: var(--nv-color-kumkum);
+}
+
+.danger:hover {
+  background: var(--nv-color-kumkum-tint);
+}
+
+.onDawn {
+  background: var(--nv-color-dawn-raised);
+  color: var(--nv-color-on-dawn);
+}
+
+.onDawn:hover {
+  background: color-mix(in srgb, var(--nv-color-dawn-raised) 80%, var(--nv-color-on-dawn));
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}

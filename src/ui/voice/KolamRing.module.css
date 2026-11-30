@@ -1,0 +1,119 @@
+.ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.strand {
+  fill: none;
+  stroke: var(--nv-color-on-dawn);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition:
+    stroke var(--nv-duration-base) var(--nv-ease-standard),
+    opacity var(--nv-duration-base) var(--nv-ease-standard);
+}
+
+.dot {
+  fill: var(--nv-color-on-dawn);
+  opacity: 0.75;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 90ms linear,
+    fill var(--nv-duration-base) var(--nv-ease-standard);
+}
+
+/* Recording: the user's voice lights the ring in turmeric; dots ripple with the level. */
+[data-ring-state="recording"] .strand {
+  stroke: var(--nv-color-turmeric);
+  opacity: 0.95;
+}
+
+[data-ring-state="recording"] .dot,
+[data-ring-state="speaking"] .dot {
+  opacity: 1;
+  transform: scale(calc(1 + var(--nv-level, 0) * var(--w, 1) * 0.9));
+}
+
+[data-ring-state="recording"] .dot {
+  fill: var(--nv-color-turmeric);
+}
+
+/* Too quiet: faint strands and hollow dots (nothing is being heard). */
+[data-ring-state="tooQuiet"] .strand {
+  stroke: var(--nv-color-turmeric);
+  opacity: 0.3;
+}
+
+[data-ring-state="tooQuiet"] .dot {
+  fill: var(--nv-color-dawn);
+  stroke: var(--nv-color-turmeric);
+  stroke-width: 1.2;
+  opacity: 1;
+}
+
+/* Processing: one strand traces around the dots. */
+[data-ring-state="processing"] .strandA {
+  opacity: 1;
+  stroke-dasharray: 22 78;
+  stroke-linecap: round;
+  animation: trace var(--nv-duration-trace) linear infinite;
+}
+
+[data-ring-state="processing"] .strandB {
+  opacity: 0.22;
+}
+
+/* Speaking: the app's voice in mango-leaf green. */
+[data-ring-state="speaking"] .strand {
+  stroke: var(--nv-color-leaf-on-dawn);
+  opacity: 0.95;
+}
+
+[data-ring-state="speaking"] .dot {
+  fill: var(--nv-color-leaf-on-dawn);
+}
+
+/* Error: static kumkum ring. */
+[data-ring-state="error"] .strand {
+  stroke: var(--nv-color-kumkum-on-dawn);
+  opacity: 0.95;
+}
+
+[data-ring-state="error"] .dot {
+  fill: var(--nv-color-kumkum-on-dawn);
+  opacity: 1;
+}
+
+.ring[data-ring-state="disabled"] {
+  opacity: 0.45;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No tracing: a full dotted strand marks "processing" instead. */
+  [data-ring-state="processing"] .strandA {
+    stroke-dasharray: 1 3;
+  }
+
+  /* No scaling. The ring becomes a level meter: dots light clockwise with the level. */
+  .dot {
+    transform: none !important;
+  }
+
+  [data-ring-state="recording"] .dot,
+  [data-ring-state="speaking"] .dot {
+    opacity: clamp(0.25, (var(--nv-level, 0) * 8 - var(--i, 0)) * 10, 1);
+  }
+}

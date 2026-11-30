@@ -1,0 +1,271 @@
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- The threshold band ---- */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--nv-space-5);
+  padding: var(--nv-space-8) var(--nv-space-5) var(--nv-space-10);
+  background: var(--nv-color-dawn);
+  color: var(--nv-color-on-dawn);
+}
+
+/*
+ * The lattice has its own clipped box in the band's normal flow: it bleeds off the band's
+ * top-right edge without widening the page, never overlaps the text, and no text
+ * container ever clips.
+ */
+.pattern {
+  position: relative;
+  align-self: flex-end;
+  width: 13rem;
+  height: 9.5rem;
+  margin: calc(-1 * var(--nv-space-8)) calc(-1 * var(--nv-space-5)) 0 0;
+  overflow: hidden;
+  color: var(--nv-color-on-dawn);
+}
+
+.pattern svg {
+  position: absolute;
+  top: -3.5rem;
+  right: -3rem;
+  width: 15rem;
+  height: 15rem;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-5);
+}
+
+.promise {
+  display: flex;
+  flex-direction: column;
+  font-size: min(calc(var(--nv-text-display) * var(--nv-display-scale)), var(--promise-cap, 100vw));
+  line-height: var(--nv-leading-display);
+}
+
+/*
+ * "புரிந்துகொள்ளுங்கள்." is one 11.7 em word: cap the size so it fits a 320 px phone.
+ * The rem term keeps the cap responsive to the user's text-size setting.
+ */
+.promise:lang(ta) {
+  --promise-cap: calc(0.5rem + 5vw);
+}
+
+/* The second line carries the product's core idea: saying it back. */
+.promise span:nth-child(2) {
+  color: var(--nv-color-turmeric);
+}
+
+.intro {
+  max-width: 32rem;
+  color: var(--nv-color-on-dawn-muted);
+  font-size: var(--nv-text-lg);
+}
+
+/* ---- Choices ---- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-8);
+  padding: var(--nv-space-8) var(--nv-space-5) var(--nv-space-12);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-3);
+}
+
+.blockTitle {
+  font-size: calc(var(--nv-text-2xl) * var(--nv-heading-scale));
+}
+
+.blockLabel {
+  font-family: var(--nv-font-text);
+  font-size: var(--nv-text-md);
+  font-weight: 400;
+  color: var(--nv-color-ink-muted);
+}
+
+/* Languages: a divided list of rows; the chosen one carries an indigo edge and a tick. */
+.languages {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--nv-color-divider);
+  list-style: none;
+}
+
+.languages li {
+  border-bottom: 1px solid var(--nv-color-divider);
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  gap: var(--nv-space-3);
+  min-height: 3.5rem;
+  padding: var(--nv-space-2) var(--nv-space-4);
+  border-inline-start: 3px solid transparent;
+  color: var(--nv-color-ink);
+  text-decoration: none;
+  transition: background-color var(--nv-duration-fast) var(--nv-ease-standard);
+}
+
+.language:hover {
+  background: var(--nv-color-surface-sunken);
+}
+
+.language[aria-current="true"] {
+  border-inline-start-color: var(--nv-color-primary);
+  background: var(--nv-color-surface);
+}
+
+.languageName {
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-xl);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+}
+
+.languageEnglish {
+  color: var(--nv-color-ink-muted);
+  font-family: var(--nv-font-text);
+  font-size: var(--nv-text-sm);
+}
+
+/* Other languages' names use name-only font subsets (no whole-script download). */
+.foreign:lang(ta) .languageName {
+  font-family: var(--nv-font-anek-tamil-names), var(--nv-font-native-system);
+}
+
+.foreign:lang(hi) .languageName {
+  font-family: var(--nv-font-anek-devanagari-names), var(--nv-font-native-system);
+}
+
+.foreign:lang(en) .languageName {
+  font-family: var(--nv-font-anek-latin), var(--nv-font-native-system);
+}
+
+.languageCheck {
+  margin-inline-start: auto;
+  color: var(--nv-color-leaf);
+}
+
+/* Topic: plain text, no box. */
+.topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nv-space-2) var(--nv-space-3);
+}
+
+.topicName {
+  font-family: var(--nv-font-display);
+  font-size: calc(var(--nv-text-xl) * var(--nv-heading-scale));
+  font-weight: 600;
+  line-height: var(--nv-leading-heading);
+}
+
+.topicSummary {
+  flex-basis: 100%;
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-md);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nv-space-3);
+}
+
+.cta > * {
+  flex: 1 1 14rem;
+}
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nv-space-2);
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+.privacy svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+}
+
+/* ---- Tablet ---- */
+@media (min-width: 37.5em) {
+  .hero {
+    padding: var(--nv-space-10) var(--nv-space-12) var(--nv-space-12);
+  }
+
+  .pattern {
+    width: 20rem;
+    height: 14rem;
+    margin: calc(-1 * var(--nv-space-10)) calc(-1 * var(--nv-space-12)) 0 0;
+  }
+
+  .pattern svg {
+    top: -3rem;
+    right: -2rem;
+    width: 20rem;
+    height: 20rem;
+  }
+
+  .panel {
+    max-width: 44rem;
+    padding: var(--nv-space-10) var(--nv-space-12) var(--nv-space-12);
+  }
+
+  .cta > * {
+    flex: 0 1 auto;
+  }
+}
+
+/* ---- Desktop: the threshold on the left, choices on the right ---- */
+@media (min-width: 64em) {
+  .welcome {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    min-height: calc(100dvh - var(--nv-size-top-bar) - 2.5rem);
+  }
+
+  /* Align the headline with the top bar's content edge (the shell inset). */
+  .hero {
+    min-height: 0;
+    padding: var(--nv-space-12) var(--nv-space-12) var(--nv-space-16)
+      max(var(--nv-space-12), calc((100vw - var(--nv-size-shell)) / 2 + var(--nv-space-8)));
+  }
+
+  .pattern {
+    width: 24rem;
+    height: 22rem;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .pattern svg {
+    top: 0;
+    right: 0;
+    width: 22rem;
+    height: 22rem;
+  }
+
+  .panel {
+    justify-content: center;
+    padding: var(--nv-space-12) max(var(--nv-space-12), calc((100vw - var(--nv-size-shell)) / 2 + var(--nv-space-8)))
+      var(--nv-space-12) var(--nv-space-12);
+  }
+}

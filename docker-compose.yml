@@ -1,0 +1,42 @@
+# NammaVazhi AI: local container run. Defaults to no-key demo (mock) mode.
+# No env_file is referenced on purpose: .env.local is never read by the container.
+# Optional live mode: export NAMMAVAZHI_PROVIDER_MODE=live and NAMMAVAZHI_SARVAM_API_KEY
+# in the host shell before `docker compose up` (see docs/submission/docker.md).
+
+# A fixed project name: the container, network and volume are named "nammavazhi…" whatever
+# the folder is called, and never share names with other Compose projects on the host.
+name: nammavazhi
+
+services:
+  nammavazhi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nammavazhi-ai:local
+    ports:
+      # Default: all host interfaces, so the app is also reachable when Docker runs on another
+      # machine (judging). Demo mode needs no key and calls no provider. For live mode, or to
+      # keep the app on this computer only, set NAMMAVAZHI_HOST_BIND=127.0.0.1.
+      - "${NAMMAVAZHI_HOST_BIND:-0.0.0.0}:${NAMMAVAZHI_HOST_PORT:-3000}:3000"
+    environment:
+      NAMMAVAZHI_PROVIDER_MODE: ${NAMMAVAZHI_PROVIDER_MODE:-mock}
+      NAMMAVAZHI_SARVAM_API_KEY: ${NAMMAVAZHI_SARVAM_API_KEY:-}
+      NAMMAVAZHI_REASONING_PROVIDER: ${NAMMAVAZHI_REASONING_PROVIDER:-}
+      NAMMAVAZHI_REASONING_MODEL: ${NAMMAVAZHI_REASONING_MODEL:-}
+      NAMMAVAZHI_LIVE_CREDIT_LIMIT: ${NAMMAVAZHI_LIVE_CREDIT_LIMIT:-20}
+    volumes:
+      - nammavazhi-usage:/app/.nammavazhi-usage
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: "no"
+
+volumes:
+  nammavazhi-usage:

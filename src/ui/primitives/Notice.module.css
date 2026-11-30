@@ -1,0 +1,61 @@
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nv-space-3);
+  padding: var(--nv-space-4) var(--nv-space-5);
+  border-radius: var(--nv-radius-md);
+}
+
+/* Only a system error gets the kumkum edge; guidance stays calm. */
+.notice[data-tone="error"] {
+  background: var(--nv-color-kumkum-tint);
+  border-inline-start: 4px solid var(--nv-color-kumkum);
+}
+
+.notice[data-tone="caution"] {
+  background: var(--nv-color-surface-sunken);
+}
+
+.notice[data-tone="info"] {
+  background: var(--nv-color-indigo-tint);
+}
+
+.icon {
+  display: grid;
+  place-items: start;
+  padding-top: 0.15rem;
+}
+
+.notice[data-tone="error"] .icon {
+  color: var(--nv-color-kumkum);
+}
+
+.notice[data-tone="caution"] .icon {
+  color: var(--nv-color-ink);
+}
+
+.notice[data-tone="info"] .icon {
+  color: var(--nv-color-primary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-2);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--nv-text-lg);
+}
+
+.text {
+  font-size: var(--nv-text-md);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nv-space-2) var(--nv-space-3);
+  margin-top: var(--nv-space-2);
+}

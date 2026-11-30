@@ -1,0 +1,174 @@
+/*
+ * Global base styles. Design values come from tokens.css (generated from
+ * src/core/design/tokens.ts); components use CSS Modules.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Never fake bold or italic: Tamil and Devanagari have no italic forms. */
+  font-synthesis: none;
+  font-family: var(--nv-font-text);
+  line-height: var(--nv-leading-body);
+  color: var(--nv-color-ink);
+  background: var(--nv-color-canvas);
+  /* Keep focused elements clear of the sticky top bar and voice bar. */
+  scroll-padding-top: calc(var(--nv-size-top-bar) + var(--nv-space-4));
+  /* --nv-bar-clearance: the bar band's measured height (src/ui/shell/BarClearance.tsx). */
+  scroll-padding-bottom: calc(var(--nv-bar-clearance, var(--nv-size-voice-bar)) + var(--nv-space-6));
+}
+
+body {
+  margin: 0;
+  font-size: var(--nv-text-lg);
+  /* Last resort for very long words (common in Tamil) on the narrowest screens:
+     break inside the word rather than overflow the page. */
+  overflow-wrap: break-word;
+}
+
+/*
+ * font-family and line-height inherit as resolved values, so the per-language variables
+ * from tokens.css must be re-applied wherever the language changes. :where() keeps this
+ * at zero specificity, so any component class still wins.
+ */
+:where([lang]) {
+  font-family: var(--nv-font-text);
+  line-height: var(--nv-leading-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--nv-font-display);
+  font-weight: 600;
+  line-height: var(--nv-leading-heading);
+  text-wrap: balance;
+}
+
+p,
+ul,
+ol,
+dl,
+figure,
+blockquote {
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  padding: 0;
+  list-style: none;
+}
+
+strong,
+b {
+  font-family: var(--nv-font-display);
+  font-weight: 600;
+}
+
+/* Tamil and Devanagari have no italic forms; emphasis stays upright. */
+:lang(ta) :is(em, i),
+:lang(hi) :is(em, i) {
+  font-style: normal;
+}
+
+a {
+  color: var(--nv-color-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nv-color-primary);
+  outline-offset: 2px;
+}
+
+[data-surface="dawn"] :focus-visible,
+[data-surface="dawn"]:focus-visible {
+  outline-color: var(--nv-color-turmeric);
+}
+
+::selection {
+  background: var(--nv-color-turmeric-tint);
+  color: var(--nv-color-ink);
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+/* Text for screen readers only. */
+.nv-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  html {
+    background: #fff;
+    scroll-padding: 0;
+  }
+
+  [data-print="hide"],
+  main ~ aside,
+  [data-nv-voice-notice],
+  [data-nv-fixed="voice-bar"] {
+    display: none !important;
+  }
+
+  /* Without the side panel the content uses the full page width. */
+  main {
+    grid-column: 1 / -1 !important;
+    max-width: none !important;
+  }
+
+  @page {
+    margin: 10mm 12mm;
+  }
+}

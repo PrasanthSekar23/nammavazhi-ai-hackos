@@ -1,0 +1,329 @@
+/*
+ * Standard (104 px): a full-width status line over the 72 px ring row.
+ *   "status status status"
+ *   "left   mic    right"
+ * Compact (64 px): one row, used on short viewports (keyboard open, landscape) or when forced.
+ *   "left status mic right"
+ */
+.bar {
+  display: grid;
+  /* minmax(0, …): with large text the side cells shrink instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "status status status"
+    "left mic right";
+  align-items: center;
+  align-content: center;
+  column-gap: var(--nv-space-3);
+  row-gap: 2px;
+  min-height: var(--nv-size-voice-bar);
+  padding: 4px var(--nv-space-4) calc(4px + env(safe-area-inset-bottom, 0px));
+  background: var(--nv-color-dawn);
+  color: var(--nv-color-on-dawn);
+}
+
+.statusRow {
+  grid-area: status;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--nv-space-2);
+  min-width: 0;
+  min-height: 1.25rem;
+  text-align: center;
+}
+
+.status {
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-sm);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+}
+
+.timer {
+  font-size: var(--nv-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--nv-color-on-dawn-muted);
+}
+
+.left {
+  grid-area: left;
+  justify-self: start;
+}
+
+.right {
+  grid-area: right;
+  justify-self: end;
+}
+
+/* Side buttons: icon-only on the narrowest phones, icon + label from 375 px. */
+.side {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nv-space-2);
+  min-width: var(--nv-size-target-min);
+  min-height: var(--nv-size-target-min);
+  padding: 0 var(--nv-space-3);
+  border: 0;
+  border-radius: var(--nv-radius-pill);
+  background: var(--nv-color-dawn-raised);
+  color: var(--nv-color-on-dawn);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-sm);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+  /* Stay inside the grid cell: long Tamil labels wrap instead of running under the mic. */
+  max-width: 100%;
+  min-width: var(--nv-size-target-min);
+  text-align: start;
+}
+
+.sideLabel {
+  text-wrap: balance;
+}
+
+.side:hover {
+  background-color: color-mix(in srgb, var(--nv-color-dawn-raised) 80%, var(--nv-color-on-dawn));
+}
+
+.sideLabel {
+  display: none;
+}
+
+@media (min-width: 23.4375em) {
+  .sideLabel {
+    display: inline;
+  }
+}
+
+.spacer {
+  max-width: 100%;
+  width: var(--nv-size-target-min);
+  height: var(--nv-size-target-min);
+}
+
+/* The ring is the touch target; the disc is the visual centre. */
+.mic {
+  grid-area: mic;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--nv-size-ring);
+  height: var(--nv-size-ring);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nv-color-on-turmeric);
+  /* Press-and-hold to talk: no scrolling, text selection or long-press menu on the mic. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mic > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.mic[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--nv-size-mic);
+  height: var(--nv-size-mic);
+  border-radius: 50%;
+  background: var(--nv-color-turmeric);
+  color: var(--nv-color-on-turmeric);
+  transition:
+    background-color var(--nv-duration-base) var(--nv-ease-standard),
+    transform var(--nv-duration-fast) var(--nv-ease-standard);
+}
+
+.mic:active .disc {
+  transform: scale(0.94);
+}
+
+.disc[data-disc-state="processing"],
+.disc[data-disc-state="review"],
+.disc[data-disc-state="requestingPermission"] {
+  background: var(--nv-color-dawn-raised);
+  color: var(--nv-color-on-dawn-muted);
+}
+
+.disc[data-disc-state="speaking"],
+.disc[data-disc-state="error"] {
+  background: var(--nv-color-on-dawn);
+  color: var(--nv-color-dawn);
+}
+
+/* ---- Composer (typing): use voice, text field, send ---- */
+.bar[data-mode="compose"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "composer";
+  min-height: var(--nv-size-voice-bar-compact);
+  /* The visible label sits inside the bar, clear of its top edge and of the field below. */
+  padding-top: 8px;
+  padding-inline: var(--nv-space-3);
+  padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+}
+
+/*
+ * The bar is always on screen (sticky), so focusing a control in it must never scroll the
+ * page: cancel the bottom scroll padding the page keeps for content under the bar.
+ */
+.bar :is(button, input) {
+  scroll-margin-bottom: calc(-1 * (var(--nv-bar-clearance, var(--nv-size-voice-bar)) + var(--nv-space-6)));
+}
+
+/* A visible label sits above the text field (placeholders alone are not labels). */
+.composer {
+  grid-area: composer;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* The label spans the whole row so long Tamil labels stay on one line on small phones. */
+  grid-template-areas:
+    "label label label"
+    "voice input send";
+  align-items: center;
+  column-gap: var(--nv-space-2);
+  row-gap: 6px;
+}
+
+.composerLabel {
+  grid-area: label;
+  padding-inline-start: var(--nv-space-1);
+  text-wrap: balance;
+  color: var(--nv-color-on-dawn);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-sm);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+}
+
+/*
+ * "Use voice" and Send keep 48 × 48 px targets but are drawn as 40 px discs (the background
+ * is clipped to the content box), so they no longer outweigh the text field.
+ */
+.composerVoice {
+  grid-area: voice;
+  width: var(--nv-size-target-min);
+  padding: 4px;
+  background-clip: content-box;
+}
+
+.input {
+  grid-area: input;
+  min-width: 0;
+  min-height: var(--nv-size-target-min);
+  padding: 0 var(--nv-space-4);
+  border: 1.5px solid var(--nv-color-on-dawn-muted);
+  border-radius: var(--nv-radius-pill);
+  background: var(--nv-color-surface);
+  color: var(--nv-color-ink);
+  font-size: var(--nv-text-md);
+}
+
+.input::placeholder {
+  color: var(--nv-color-ink-muted);
+  opacity: 1;
+}
+
+.send {
+  grid-area: send;
+  display: grid;
+  place-items: center;
+  width: var(--nv-size-target-min);
+  height: var(--nv-size-target-min);
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nv-color-turmeric);
+  background-clip: content-box;
+  color: var(--nv-color-on-turmeric);
+}
+
+/* ---- Compact: 64 px single row ---- */
+.bar[data-compact="true"]:not([data-mode="compose"]) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "left status mic right";
+  min-height: var(--nv-size-voice-bar-compact);
+}
+
+.bar[data-compact="true"] .statusRow {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.bar[data-compact="true"] .mic {
+  width: var(--nv-size-ring-compact);
+  height: var(--nv-size-ring-compact);
+}
+
+.bar[data-compact="true"] .disc {
+  width: var(--nv-size-mic-compact);
+  height: var(--nv-size-mic-compact);
+}
+
+.bar[data-compact="true"] .sideLabel {
+  display: none;
+}
+
+/* The blank spacer only balances the standard layout; the compact row does not need it. */
+.bar[data-compact="true"] .spacer {
+  display: none;
+}
+
+@media (max-height: 37.4375em) {
+  .bar:not([data-mode="compose"]) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "left status mic right";
+    min-height: var(--nv-size-voice-bar-compact);
+  }
+
+  .statusRow {
+    justify-content: flex-start;
+    text-align: start;
+  }
+
+  .mic {
+    width: var(--nv-size-ring-compact);
+    height: var(--nv-size-ring-compact);
+  }
+
+  .disc {
+    width: var(--nv-size-mic-compact);
+    height: var(--nv-size-mic-compact);
+  }
+
+  .sideLabel {
+    display: none;
+  }
+
+  .spacer {
+    display: none;
+  }
+}
+
+/* Windows High Contrast and other forced-colour modes: keep control shapes visible. */
+@media (forced-colors: active) {
+  .side,
+  .disc,
+  .send,
+  .input {
+    border: 1px solid CanvasText;
+  }
+
+  /* The recording state must not rely on colour alone: a thicker outline marks it. */
+  .bar[data-voice-state="recording"] .disc {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

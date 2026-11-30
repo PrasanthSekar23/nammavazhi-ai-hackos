@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NammaVazhi AI pitch deck</title>
+<!--
+  NammaVazhi AI, HackOS 2026 Round 2 pitch deck. Self-contained: inline CSS, local images in
+  ./assets (demo-mode screenshots copied from design-review/journey). Rendered to PDF by
+  scripts/build-deck.mjs (one slide per 13.333 x 7.5 in page). Palette from
+  src/core/design/tokens.ts (Kolam: Margazhi Dawn). Keep every claim in line with
+  docs/submission/readiness-checklist.md.
+-->
+<style>
+  :root {
+    --canvas: #F7F7F3;
+    --surface: #FFFFFF;
+    --sunken: #EFEFE8;
+    --ink: #161A33;
+    --ink-muted: #4F5470;
+    --divider: #DCDCD3;
+    --primary: #2B3990;
+    --indigo-tint: #E7E9F5;
+    --dawn: #1B2140;
+    --dawn-raised: #262D52;
+    --on-dawn: #F7F7F3;
+    --on-dawn-muted: #B9BEDA;
+    --turmeric: #E8A317;
+    --turmeric-strong: #A87400;
+    --turmeric-tint: #FBF0D4;
+    --leaf: #2F6B3F;
+    --leaf-tint: #E4EFE6;
+    --leaf-on-dawn: #7FC79A;
+    --kumkum: #B1251B;
+    --kumkum-tint: #FAE8E5;
+    --sans: "Segoe UI", "Nirmala UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #D6D6CE;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    counter-reset: slide;
+  }
+  :lang(ta) { font-family: "Nirmala UI", "Latha", "Noto Sans Tamil", var(--sans); }
+  :lang(hi) { font-family: "Nirmala UI", "Mangal", "Noto Sans Devanagari", var(--sans); }
+
+  @page { size: 13.333in 7.5in; margin: 0; }
+
+  .slide {
+    counter-increment: slide;
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    margin: 24px auto;
+    padding: 52px 72px 64px;
+    overflow: hidden;
+    background: var(--canvas);
+    box-shadow: 0 2px 12px rgba(22, 26, 51, 0.18);
+    break-after: page;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide:last-of-type { break-after: auto; page-break-after: auto; }
+  @media print {
+    body { background: none; }
+    .slide { margin: 0; box-shadow: none; }
+  }
+
+  .slide::after {
+    content: "NammaVazhi AI \00B7  HackOS 2026 Round 2";
+    position: absolute; left: 72px; bottom: 24px;
+    font-size: 13px; color: var(--ink-muted); letter-spacing: 0.02em;
+  }
+  .slide::before {
+    content: counter(slide) " / 13";
+    position: absolute; right: 72px; bottom: 24px;
+    font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums;
+  }
+  .dawn { background: var(--dawn); color: var(--on-dawn); }
+  .dawn::after, .dawn::before { color: var(--on-dawn-muted); }
+
+  .kicker {
+    margin: 0 0 10px;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--turmeric-strong);
+  }
+  .dawn .kicker { color: var(--turmeric); }
+  h1, h2, h3, p { margin: 0; }
+  h2 { font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; max-width: 1050px; }
+  h3 { font-size: 20px; line-height: 1.25; font-weight: 700; }
+  p, li { font-size: 18px; line-height: 1.45; }
+  .muted { color: var(--ink-muted); }
+  .small { font-size: 15px; line-height: 1.4; }
+  .tiny { font-size: 13px; line-height: 1.35; }
+  ul.clean { list-style: none; margin: 0; padding: 0; }
+  ul.dots { margin: 0; padding-left: 20px; }
+  ul.dots li { margin: 0 0 6px; }
+  ul.dots li::marker { color: var(--turmeric-strong); }
+  .body { flex: 1; display: flex; gap: 32px; margin-top: 28px; min-height: 0; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .card h3 { margin-bottom: 8px; }
+  .tint-indigo { background: var(--indigo-tint); border-color: transparent; }
+  .tint-turmeric { background: var(--turmeric-tint); border-color: transparent; }
+  .tint-leaf { background: var(--leaf-tint); border-color: transparent; }
+  .tint-kumkum { background: var(--kumkum-tint); border-color: transparent; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.02em; vertical-align: 2px;
+  }
+  .badge.verified { background: var(--leaf-tint); color: var(--leaf); }
+  .badge.unverified { background: var(--turmeric-tint); color: #6E4C00; }
+  .badge.live { background: var(--leaf); color: #fff; }
+  .badge.demo { background: var(--indigo-tint); color: var(--primary); }
+  .badge.pending { background: var(--sunken); color: var(--ink-muted); border: 1px dashed var(--ink-muted); }
+  .shot {
+    display: block; border-radius: 14px; border: 1px solid var(--divider);
+    box-shadow: 0 4px 18px rgba(22, 26, 51, 0.14); background: #fff;
+  }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; flex: none;
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 15px;
+  }
+  .rule { height: 4px; width: 72px; background: var(--turmeric); border-radius: 2px; margin: 18px 0; }
+
+  /* Slide 1 */
+  .title-wrap { display: flex; gap: 40px; align-items: center; flex: 1; }
+  .title-text { flex: 1.05; position: relative; z-index: 1; }
+  .title-text h1 { white-space: nowrap; font-size: 70px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; }
+  .tagline-ta { margin-top: 26px; font-size: 30px; line-height: 1.35; font-weight: 700; }
+  .tagline-ta span { display: block; }
+  .tagline-ta .hl { color: var(--turmeric); }
+  .tagline-en { margin-top: 10px; font-size: 22px; color: var(--on-dawn-muted); }
+  .title-lede { margin-top: 22px; font-size: 19px; line-height: 1.5; max-width: 560px; color: var(--on-dawn); }
+  .chips { display: flex; gap: 10px; margin-top: 22px; }
+  .chip { padding: 6px 16px; border-radius: 999px; border: 1px solid var(--on-dawn-muted); font-size: 17px; font-weight: 600; }
+  .title-shot { flex: 0.95; position: relative; z-index: 1; }
+  .title-shot img { width: 100%; border: 0; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
+  .kolam-bg { position: absolute; right: -170px; bottom: -230px; width: 640px; height: 640px; opacity: 0.12; z-index: 0; }
+
+  /* Slide 2 */
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 30px; }
+  .three .card { padding: 26px 26px 28px; }
+  .three .card p.small { font-size: 18px; line-height: 1.5; margin-top: 4px; }
+  .three h3 { font-size: 22px; }
+  .three .icon { font-size: 15px; font-weight: 800; color: var(--turmeric-strong); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+  .band {
+    margin-top: auto; padding: 20px 26px; border-radius: 16px;
+    background: var(--dawn); color: var(--on-dawn); display: flex; gap: 18px; align-items: center;
+  }
+  .band p { font-size: 19px; }
+  .band strong { color: var(--turmeric); }
+
+  /* Slide 4 */
+  .stages { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 16px; margin-top: 20px; }
+  .stage { border-top: 5px solid var(--primary); padding-top: 8px; font-weight: 800; font-size: 19px; color: var(--primary); }
+  .stage.teach { border-color: var(--turmeric); color: var(--turmeric-strong); }
+  .stage.act { border-color: var(--leaf); color: var(--leaf); }
+  .phones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 12px; }
+  .phone { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .phone img { width: 168px; height: 364px; object-fit: cover; object-position: top; }
+  .phone p { font-size: 14px; line-height: 1.35; text-align: center; color: var(--ink); max-width: 210px; }
+
+  /* Slide 5 */
+  .steps-list { counter-reset: s; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .steps-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.4; }
+  .quote { border-left: 4px solid var(--turmeric); padding: 6px 0 6px 14px; font-size: 18px; }
+
+  /* Slide 6 */
+  .timeline { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 26px; }
+  .tl { background: var(--surface); border: 1px solid var(--divider); border-radius: 14px; padding: 14px 12px; position: relative; }
+  .tl .t { font-size: 14px; font-weight: 800; color: var(--turmeric-strong); font-variant-numeric: tabular-nums; }
+  .tl h3 { font-size: 16px; margin: 6px 0 4px; }
+  .tl p { font-size: 13.5px; line-height: 1.35; color: var(--ink-muted); }
+  .tl.wrong { background: var(--kumkum-tint); border-color: transparent; }
+  .tl.right { background: var(--leaf-tint); border-color: transparent; }
+  .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+  .lines .card p.ta { font-size: 19px; line-height: 1.5; }
+  .lines .label { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+
+  /* Slide 7 */
+  .arch { display: grid; grid-template-columns: 1fr 44px 1.15fr 44px 1fr; align-items: stretch; margin-top: 24px; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: var(--turmeric-strong); font-size: 30px; font-weight: 700; }
+  .box { border-radius: 16px; padding: 16px 18px; background: var(--surface); border: 2px solid var(--primary); }
+  .box h3 { font-size: 18px; margin-bottom: 8px; color: var(--primary); }
+  .box ul { margin: 0; padding-left: 18px; }
+  .box li { font-size: 14.5px; line-height: 1.4; margin-bottom: 4px; }
+  .box.server { border-color: var(--dawn); background: var(--dawn); color: var(--on-dawn); }
+  .box.server h3 { color: var(--turmeric); }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .box.sarvam { border-color: var(--leaf); }
+  .box.sarvam h3 { color: var(--leaf); }
+  .box.mock { border: 2px dashed var(--ink-muted); background: var(--sunken); }
+  .box.mock h3 { color: var(--ink-muted); }
+  .core { margin-top: 14px; border-radius: 16px; padding: 14px 18px; background: var(--indigo-tint); }
+  .core p { font-size: 15px; }
+  .deps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .dep { font-size: 14px; padding: 5px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--divider); }
+  .dep b { color: var(--primary); }
+
+  /* Slide 8 */
+  table.fail { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 22px; background: var(--surface); border: 1px solid var(--divider); border-radius: 16px; overflow: hidden; }
+  table.fail th, table.fail td { text-align: left; padding: 9px 20px; font-size: 16px; line-height: 1.35; vertical-align: top; border-bottom: 1px solid var(--divider); }
+  table.fail tr:last-child td { border-bottom: 0; }
+  table.fail th { background: var(--dawn); color: var(--on-dawn); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+  table.fail td:first-child { font-weight: 700; width: 40%; }
+
+  /* Slide 10 */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+  .stat { background: var(--surface); border: 1px solid var(--divider); border-radius: 16px; padding: 18px 18px 16px; }
+  .stat .big { font-size: 40px; font-weight: 800; color: var(--primary); line-height: 1.05; }
+  .stat .big.leaf { color: var(--leaf); }
+  .stat p { font-size: 14.5px; margin-top: 6px; line-height: 1.35; }
+
+  /* Slide 11 */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; }
+  .split .card { padding: 24px 26px; }
+  .split .card li { font-size: 18px; }
+  .date { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+
+  /* Slide 12 */
+  ol.launch { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  ol.launch li { display: flex; gap: 14px; align-items: flex-start; font-size: 17px; line-height: 1.4; }
+
+  /* Slide 13 */
+  .placeholder { border: 2px dashed var(--turmeric-strong); border-radius: 16px; padding: 22px 24px; background: var(--turmeric-tint); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="kolam" viewBox="-200 -200 400 400">
+      <g id="kolam-g" fill="none" stroke="currentColor" stroke-width="3"></g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1. Title -->
+<section class="slide dawn" id="s1">
+  <svg class="kolam-bg" style="color: var(--on-dawn)" aria-hidden="true"><use href="#kolam"/></svg>
+  <p class="kicker">Scaler × Wispr Flow HackOS 2026 · Round 2 · Theme: Inclusive Education</p>
+  <div class="title-wrap">
+    <div class="title-text">
+      <h1>NammaVazhi AI</h1>
+      <p class="tagline-ta" lang="ta">
+        <span>புரிந்துகொள்ளுங்கள்.</span>
+        <span class="hl">திரும்பச் சொல்லுங்கள்.</span>
+        <span>செயல்படுங்கள்.</span>
+      </p>
+      <p class="tagline-en">Understand. Verify. Act.</p>
+      <p class="title-lede">A voice-first assistant that explains a government scheme from official sources, checks that the family really understood it, and then guides the next steps.</p>
+      <div class="chips">
+        <span class="chip" lang="ta">தமிழ்</span>
+        <span class="chip" lang="hi">हिन्दी</span>
+        <span class="chip">English</span>
+      </div>
+    </div>
+    <div class="title-shot">
+      <img class="shot" src="assets/ta-desktop-1-welcome.png" alt="Tamil welcome screen of NammaVazhi AI">
+    </div>
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide" id="s2">
+  <p class="kicker">The problem · Inclusive Education</p>
+  <h2>Help exists. Understanding it correctly is the hard part.</h2>
+  <div class="three">
+    <div class="card">
+      <p class="icon">Complex rules</p>
+      <h3>Eligibility turns on small details</h3>
+      <p class="small">Which school she attended from class 6 to 12, an RTE exception, a first regular course, a bank account in the student's own name. Miss one and the family plans on the wrong answer.</p>
+    </div>
+    <div class="card">
+      <p class="icon">Tamil-first families</p>
+      <h3>Official information is formal text</h3>
+      <p class="small">Rules arrive as press releases and forms. Many parents are more at ease speaking Tamil, or Tanglish, than reading formal documents, and some have limited literacy.</p>
+    </div>
+    <div class="card">
+      <p class="icon">Silent misunderstanding</p>
+      <h3>Nobody checks what was understood</h3>
+      <p class="small">A mother who believes "private-school girls get it too" acts on it. Chatbots and leaflets explain; they rarely check that the explanation landed.</p>
+    </div>
+  </div>
+  <div class="band">
+    <p><strong>Teach-back</strong>, asking people to explain something back in their own words, is a standard technique in health communication. NammaVazhi brings it to public schemes, by voice, and corrects misunderstandings with the official fact.</p>
+  </div>
+</section>
+
+<!-- 3. Beneficiaries -->
+<section class="slide" id="s3">
+  <p class="kicker">Who it is for</p>
+  <h2>A mother asking whether her daughter can get help for college</h2>
+  <div class="body">
+    <div class="col" style="flex: 0.9">
+      <div class="card tint-indigo">
+        <h3>Mothers and guardians in Tamil Nadu</h3>
+        <p class="small">whose daughters are moving from government schools to college: they ask in their own words, by voice or typing, in Tamil, Hindi or English.</p>
+      </div>
+      <div class="card tint-indigo">
+        <h3>Girl students</h3>
+        <p class="small">who need to know what to do before the money can reach them: an account in their own name, registration through the college, no break in studies.</p>
+      </div>
+      <div class="card">
+        <h3>Later: the people who help them</h3>
+        <p class="small">College staff and NGO volunteers, and more schemes through validated content packs (no scheme is hard-coded in the app).</p>
+      </div>
+    </div>
+    <div class="col" style="flex: 1.1">
+      <div class="card" style="flex: 1">
+        <h3>First topic: Pudhumai Penn, Tamil Nadu <span class="badge verified">Official source</span></h3>
+        <ul class="dots small" style="margin-top: 8px">
+          <li>₹1,000 a month, paid into the student's own bank account</li>
+          <li>until her first degree, diploma or ITI course ends (no break)</li>
+          <li>for girls who studied classes 6–12 in government schools</li>
+          <li>private-school students are not eligible, except the RTE route (private 6–8 under RTE, then government 9–12)</li>
+          <li>no family income limit listed; other scholarships allowed</li>
+          <li>apply via the college nodal officer; not for distance education</li>
+        </ul>
+        <p class="tiny muted" style="margin-top: 10px">Source: Government of Tamil Nadu, DIPR Press Release No. 1513 (29 July 2023). Rules may have changed since; the app shows the source and date on every fact.</p>
+        <p class="tiny" style="margin-top: 8px"><span class="badge unverified">Unverified</span> 2024 extension to Tamil-medium aided schools: news reports only, labelled as such.</p>
+        <p class="tiny" style="margin-top: 8px"><b>Scale (historical, news report):</b> "implemented in the state with 2.73 lakh beneficiaries", DT Next, 15 March 2024. Not an official or current count.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Journey -->
+<section class="slide" id="s4">
+  <p class="kicker">The product</p>
+  <h2>One voice journey: Explain → Teach-Back → Act</h2>
+  <div class="stages">
+    <div class="stage">1 · Explain</div>
+    <div class="stage teach">2 · Teach-back</div>
+    <div class="stage act">3 · Act</div>
+  </div>
+  <div class="phones">
+    <div class="phone">
+      <img class="shot" src="assets/ta-phone-3-question-check.png" alt="Transcript check">
+      <p>She asks by voice, then checks or edits the transcript; numbers must be ticked as correct</p>
+    </div>
+    <div class="phone">
+      <img class="shot" src="assets/ta-phone-5-details.png" alt="Three intake questions">
+      <p>Three questions give an indicative result, labelled guidance, not a decision</p>
+    </div>
+    <div class="phone">
+      <img class="shot" src="assets/ta-phone-8-misunderstood.png" alt="Misunderstood verdict with correction">
+      <p>She says it back; a wrong idea gets her words quoted against the official fact</p>
+    </div>
+    <div class="phone">
+      <img class="shot" src="assets/ta-phone-9-understood.png" alt="Understood verdict">
+      <p>Second try: every checkpoint supported, understood</p>
+    </div>
+    <div class="phone">
+      <img class="shot" src="assets/ta-phone-11-contacts-documents.png" alt="Contacts and documents">
+      <p>Next steps, contacts and documents, each marked verified or unverified</p>
+    </div>
+  </div>
+  <p class="tiny muted" style="margin-top: 10px">Screens from the automated Tamil run in demo mode (labelled டெமோ முறை). In live mode the same screens use Sarvam speech and show a Live voice badge.</p>
+</section>
+
+<!-- 5. Trust -->
+<section class="slide" id="s5">
+  <p class="kicker">Why it can be trusted</p>
+  <h2>Grounded in official facts, honest about what is not</h2>
+  <div class="body" style="gap: 28px">
+    <div class="col" style="flex: 1.05">
+      <img class="shot" src="assets/ta-desktop-8-misunderstood.png" alt="Correction quoting her words against the official fact" style="width: 100%">
+      <div class="quote" lang="ta">பிரைவேட் ஸ்கூல்ல படிச்ச பொண்ணுங்களுக்கும் மாசம் ஆயிரம் ரூபாய் கிடைக்கும்.</div>
+      <p class="tiny muted">"Girls from private schools also get ₹1,000 a month." Quoted back against the official rule (Press Release No. 1513), with "Hear the correct version".</p>
+    </div>
+    <div class="col" style="flex: 0.95; gap: 12px">
+      <div class="card tint-indigo" style="padding: 16px 20px">
+        <h3 style="font-size: 18px">How a teach-back verdict is decided</h3>
+        <ol class="steps-list">
+          <li><span class="num">1</span><span>The model (sarvam-105b) proposes evidence for each checkpoint.</span></li>
+          <li><span class="num">2</span><span>Every quote must occur in her words and match the checkpoint topic.</span></li>
+          <li><span class="num">3</span><span>Definite rule-based readings have the final say.</span></li>
+          <li><span class="num">4</span><span>Any model failure falls back to the labelled rule-based checker.</span></li>
+        </ol>
+      </div>
+      <ul class="dots small">
+        <li>Every fact shows its source and date; <b>verified</b> requires an official source, enforced by a schema.</li>
+        <li>Unverified items are labelled: the aided-school extension, the document list, the department. No helpline is shown: none could be confirmed.</li>
+        <li>Ambiguous answers are UNCLEAR, not MISUNDERSTOOD; valid JSON is a format check, never proof of correctness.</li>
+        <li>Nothing moves on an unconfirmed transcript; mock and live are labelled on every screen.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Demo flow -->
+<section class="slide" id="s6">
+  <p class="kicker">Live demo flow (3 minutes)</p>
+  <h2>A mother, in Tamil, from question to next steps</h2>
+  <div class="timeline">
+    <div class="tl"><span class="t">0:00</span><h3>Welcome</h3><p>Tamil chosen; Live voice badge</p></div>
+    <div class="tl"><span class="t">0:12</span><h3>She asks</h3><p>Spoken question, Saaras v4 speech-to-text</p></div>
+    <div class="tl"><span class="t">0:30</span><h3>Confirm</h3><p>Checks the transcript; topic and three questions</p></div>
+    <div class="tl"><span class="t">1:05</span><h3>Explain</h3><p>Reviewed facts with sources; Tamil speech from Bulbul v3</p></div>
+    <div class="tl wrong"><span class="t">1:30</span><h3>Says it back</h3><p>Wrong idea detected; grounded correction</p></div>
+    <div class="tl right"><span class="t">2:15</span><h3>Again</h3><p>Correct answer: understood</p></div>
+    <div class="tl"><span class="t">2:32</span><h3>Act</h3><p>Steps, contacts, documents</p></div>
+  </div>
+  <div class="lines">
+    <div class="card tint-kumkum">
+      <p class="label" style="color: var(--kumkum)">First answer (deliberately wrong)</p>
+      <p class="ta" lang="ta">பிரைவேட் ஸ்கூல்ல படிச்ச பொண்ணுங்களுக்கும் மாசம் ஆயிரம் ரூபாய் கிடைக்கும்.</p>
+      <p class="tiny muted" style="margin-top: 6px">"Private-school girls also get ₹1,000 a month." → Misunderstood, with the official fact and "Hear the correct version".</p>
+    </div>
+    <div class="card tint-leaf">
+      <p class="label" style="color: var(--leaf)">Second answer</p>
+      <p class="ta small" lang="ta" style="font-size: 16px">அரசுப் பள்ளியில ஆறாம் வகுப்பு முதல் பன்னிரண்டாம் வகுப்பு வரை படிச்ச பொண்ணுங்களுக்கு, காலேஜ் படிக்கும்போது மாசம் ஆயிரம் ரூபாய் அவங்க பேங்க் அக்கவுண்டுக்கே வரும். பிரைவேட் ஸ்கூலுக்கு கிடையாது.</p>
+      <p class="tiny muted" style="margin-top: 6px">→ Understood: school type, amount, bank account and college all supported.</p>
+    </div>
+  </div>
+  <div class="band"><p><strong>If live voice fails on stage:</strong> type the same line (typing is always allowed), or switch to the demo mode, which is clearly labelled as simulated.</p></div>
+</section>
+
+<!-- 7. Architecture -->
+<section class="slide" id="s7">
+  <p class="kicker">Architecture and dependencies</p>
+  <h2>The key never leaves the server; demo mode needs no key at all</h2>
+  <div class="arch">
+    <div class="box">
+      <h3>Browser</h3>
+      <ul>
+        <li>Journey UI: React, CSS Modules, Kolam design system</li>
+        <li>Voice controller and pure state machine: push-to-talk or tap, 25 s limit, silence detection</li>
+        <li>Microphone only on a tap; released on every exit</li>
+        <li>Every response validated again (Zod)</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="box server">
+      <h3>Next.js server (own API)</h3>
+      <ul>
+        <li>/api/stt · /api/tts · /api/teach-back · /api/health</li>
+        <li>Same-origin checks, size limits while reading, audio format sniffing</li>
+        <li>Per-client quotas and a hard credit cap before every live call</li>
+        <li>TTS speaks only reviewed app text</li>
+        <li>Key only here: NAMMAVAZHI_SARVAM_API_KEY, never logged</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stack">
+      <div class="box sarvam">
+        <h3>Sarvam AI (live mode)</h3>
+        <ul>
+          <li>Saaras v4: speech-to-text</li>
+          <li>Bulbul v3: text-to-speech</li>
+          <li>sarvam-105b: teach-back evidence</li>
+        </ul>
+      </div>
+      <div class="box mock">
+        <h3>Demo mode (default, no key)</h3>
+        <ul>
+          <li>Simulated transcripts, demonstration tone, rule-based checker; no network</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="core">
+    <p><b>Framework-free core</b> (reusable by a future mobile app): content packs validated by Zod schemas, the teach-back rules engine, the voice state machine, Tamil/Hindi/English messages, design tokens. Lint rules keep it free of React, Next.js and Node imports.</p>
+  </div>
+  <div class="deps">
+    <span class="dep"><b>Next.js</b> 16.4.6</span>
+    <span class="dep"><b>React</b> 19.3.1</span>
+    <span class="dep"><b>TypeScript</b> 5.9.3</span>
+    <span class="dep"><b>Zod</b> 4.6.7</span>
+    <span class="dep"><b>Vitest</b> 5.1.1</span>
+    <span class="dep"><b>Playwright</b> 1.65.1</span>
+    <span class="dep"><b>axe-core</b> 4.14.0</span>
+    <span class="dep"><b>Docker</b> node 24.19.0 slim</span>
+    <span class="dep">Sarvam over HTTPS from the server (no SDK)</span>
+  </div>
+</section>
+
+<!-- 8. Failures -->
+<section class="slide" id="s8">
+  <p class="kicker">Provider failures and fallbacks</p>
+  <h2>Every failure has a way forward, in her language</h2>
+  <table class="fail">
+    <thead><tr><th>What goes wrong</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Microphone blocked or missing</td><td>Clear message with recovery; typing always works.</td></tr>
+      <tr><td>Speech-to-text error, timeout or rate limit</td><td>The recording is kept in memory and "Send again" resends it; or she types.</td></tr>
+      <tr><td>Transcript is wrong</td><td>She edits it before anything happens; numbers must be ticked as correct.</td></tr>
+      <tr><td>Speech playback fails or autoplay is blocked</td><td>The text is always on screen; a "Press Play" notice; replays of the same text are cached.</td></tr>
+      <tr><td>Reasoning model fails or gives unusable output</td><td>The labelled rule-based checker gives the verdict.</td></tr>
+      <tr><td>Credit cap or quota reached</td><td>The live call is refused before anything is sent; the text and typing still work.</td></tr>
+      <tr><td>No key, or live mode not switched on</td><td>Demo mode: simulated transcripts and a demonstration tone, labelled on every screen. The default, also in Docker.</td></tr>
+      <tr><td>Sarvam costs too much or is down for long</td><td>Speech and reasoning sit behind provider interfaces, so another provider can be added (none is built or tested yet); meanwhile the rules and demo mode keep the app usable.</td></tr>
+    </tbody>
+  </table>
+  <div class="band"><p>Every error message is shown in Tamil, Hindi or English, offers a next step, and <strong>never claims speech worked when it did not</strong>: simulated transcripts and the demonstration tone are always labelled.</p></div>
+</section>
+
+<!-- 9. Privacy and cost -->
+<section class="slide" id="s9">
+  <p class="kicker">Privacy and cost controls</p>
+  <h2>Collect as little as possible; spend only what the owner approved</h2>
+  <div class="body">
+    <div class="col">
+      <div class="card" style="flex: 1">
+        <h3>Privacy</h3>
+        <ul class="dots small">
+          <li>No audio is stored.</li>
+          <li>The microphone starts only on an explicit tap, never in the background, and is released on every exit path.</li>
+          <li>The API key stays on the server in NAMMAVAZHI_SARVAM_API_KEY: never sent to the browser, never logged; the health check never reports credentials.</li>
+          <li>The app reads only NAMMAVAZHI_* variables; the Docker image contains no .env file.</li>
+          <li>Honest note: clearing a session does not delete what was already sent to the speech provider.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex: 1">
+        <h3>Cost and abuse</h3>
+        <ul class="dots small">
+          <li>Hard credit cap checked before every live call, with a local ledger (default 20 credits, owner-approved).</li>
+          <li>Per-client quotas stop a single page or script draining the budget.</li>
+          <li>Live speech only for reviewed app text (an allow-list), so it cannot be used as a free voice service.</li>
+          <li>Cached replays; same-origin checks; body size limits enforced while reading; audio format sniffing.</li>
+          <li>All live verification and the owner's own-voice tests (27–30 Nov 2026): about 16.2 of the 20 approved credits (app estimate).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Testing -->
+<section class="slide" id="s10">
+  <p class="kicker">Testing and quality evidence</p>
+  <h2>Tested in three languages, and live with Sarvam</h2>
+  <div class="stats">
+    <div class="stat"><div class="big" data-final="unit-tests">253</div><p>unit tests (Vitest, network blocked), all passing</p></div>
+    <div class="stat"><div class="big" data-final="browser-tests">380</div><p>Playwright tests in Chrome, incl. the full Tamil, Hindi and English journey fed synthetic audio</p></div>
+    <div class="stat"><div class="big leaf">114</div><p>of those written for issues found in the owner's own testing, all passing, also in a visible browser</p></div>
+    <div class="stat"><div class="big leaf">3 / 3</div><p>live Sarvam calls returned 200 through the app's own endpoints on 27 Nov 2026</p></div>
+  </div>
+  <div class="body" style="margin-top: 22px">
+    <div class="col">
+      <div class="card">
+        <h3>Live round-trip, 27 Nov 2026</h3>
+        <p class="small">Text-to-speech in ~1.6 s; speech-to-text in ~0.3 s with a near-exact Tamil transcript; reasoning in ~0.3 s.</p>
+      </div>
+      <div class="card">
+        <h3>Accessibility</h3>
+        <p class="small">48 px targets, keyboard and screen-reader support, reduced motion, forced colours, axe-core checks, layout checked at 320–1280 px and at 200 % text; self-hosted Tamil, Hindi and English fonts.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card tint-turmeric" style="flex: 1">
+        <h3>Still pending</h3>
+        <ul class="dots small">
+          <li>Owner's live tests (27–30 Nov) work end to end; every issue found has a passing regression test</li>
+          <li>Native-speaker review of Tamil and Hindi text and spoken amounts</li>
+          <li>Safari, iOS and Android: untested</li>
+          <li>The model sometimes misreads hedges, which is why the rules have the final say</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Round 2 evidence -->
+<section class="slide" id="s11">
+  <p class="kicker">Round 2 build evidence</p>
+  <h2>What was reused, and what was built for Round 2</h2>
+  <div class="split">
+    <div class="card">
+      <p class="date muted">Before Round 2 · 21–23 Nov 2026</p>
+      <h3>Reused foundation</h3>
+      <ul class="dots small" style="margin-top: 8px">
+        <li>Kolam: Margazhi Dawn design system and components</li>
+        <li>Voice Lab: microphone capture, voice state machine, transcript confirmation, playback</li>
+        <li>Mock speech API (simulated transcripts, demonstration tone)</li>
+        <li>Their tests, and configuration and secret isolation</li>
+      </ul>
+      <p class="tiny muted" style="margin-top: 10px">No real speech provider, reasoning model, teach-back logic or real scheme content pack existed before Round 2.</p>
+    </div>
+    <div class="card tint-indigo">
+      <p class="date" style="color: var(--primary)">During Round 2 · from 27 Nov 2026</p>
+      <h3>Built for this problem</h3>
+      <ul class="dots small" style="margin-top: 8px">
+        <li>Real Sarvam integration (Saaras v4, Bulbul v3, sarvam-105b) with credit budget and quotas</li>
+        <li>Pudhumai Penn content pack from official sources</li>
+        <li>Teach-back engine and API, with the rules safety net</li>
+        <li>End-to-end Tamil-first journey UI</li>
+        <li>Docker packaging and submission documents</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top: 18px">Recorded in docs/development-log.md with dates; file timestamps were not altered. Scaler's written clarification on pre-event work is <span class="badge pending">Pending</span></p>
+</section>
+
+<!-- 12. Launch plan -->
+<section class="slide" id="s12">
+  <p class="kicker">Launch plan</p>
+  <h2>From a working prototype to a supervised pilot</h2>
+  <div class="body">
+    <div class="col" style="flex: 1.15">
+      <ol class="launch">
+        <li><span class="num">1</span><span><b>Native-speaker review</b> of every Tamil and Hindi string.</span></li>
+        <li><span class="num">2</span><span><b>Official verification</b> of the rules with the department, and confirmation of the unverified items.</span></li>
+        <li><span class="num">3</span><span><b>Pilot with a college or NGO in Tamil Nadu</b>: real phones and microphones, with consent and supervision.</span></li>
+        <li><span class="num">4</span><span><b>State by state</b>: each state's schemes as a reviewed content pack from its official sources, without code changes. Until then, other states get "not covered", never Tamil Nadu advice.</span></li>
+        <li><span class="num">5</span><span><b>Mobile app later</b>, reusing the framework-free core.</span></li>
+      </ol>
+    </div>
+    <div class="col" style="flex: 0.85">
+      <div class="card tint-turmeric" style="flex: 1">
+        <h3>Honest limitations today</h3>
+        <ul class="dots small">
+          <li>Tamil and Hindi text are drafts.</li>
+          <li>Facts come from a 2023 press release and may have changed.</li>
+          <li>Aided-school extension, documents and helpline: unverified.</li>
+          <li>The scheme website could not be opened on 27 Nov 2026.</li>
+          <li>No deployment; the Docker image (about 0.9 GB) was last verified before the final QA fixes.</li>
+          <li>Guidance, not a decision: the college and the government decide.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Team / ask -->
+<section class="slide dawn" id="s13">
+  <svg class="kolam-bg" style="color: var(--on-dawn)" aria-hidden="true"><use href="#kolam"/></svg>
+  <p class="kicker">Team and ask</p>
+  <h2 style="color: var(--on-dawn)">Help us put this in front of real families</h2>
+  <div class="body" style="position: relative; z-index: 1">
+    <div class="col">
+      <div class="card" style="background: var(--dawn-raised); border-color: transparent; color: var(--on-dawn)">
+        <h3 style="color: var(--turmeric)">Solo participant</h3>
+        <p class="small" style="margin-top: 6px"><b>Prasanth Sekar</b> · GitHub: PrasanthSekar23</p>
+        <p class="small" style="margin-top: 4px">Product, design, engineering and testing, built with an AI coding assistant.</p>
+      </div>
+      <div class="card" style="background: var(--dawn-raised); border-color: transparent; color: var(--on-dawn)">
+        <h3 style="color: var(--turmeric)">Try it with no key</h3>
+        <p class="small" style="margin-top: 6px">Demo mode is the default: <b>npm install</b> then <b>npm run dev</b>, or <b>docker compose up -d</b>, and open localhost:3000. Every screen says it is a demo.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="background: var(--dawn-raised); border-color: transparent; color: var(--on-dawn)">
+        <h3 style="color: var(--turmeric)">We are asking for</h3>
+        <ul class="dots small" style="margin-top: 6px">
+          <li>A college or NGO in Tamil Nadu to run a small pilot with</li>
+          <li>Native Tamil and Hindi reviewers</li>
+          <li>A contact who can confirm the current scheme rules</li>
+          <li>Feedback on the teach-back experience</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="tagline-ta" lang="ta" style="font-size: 26px; margin-top: 18px; position: relative; z-index: 1">புரிந்துகொள்ளுங்கள். <span class="hl" style="display: inline">திரும்பச் சொல்லுங்கள்.</span> செயல்படுங்கள்.</p>
+</section>
+
+<script>
+  // Draws the kolam motif once: dots on a diamond lattice, each ringed, linked by lenses.
+  (function () {
+    const g = document.getElementById("kolam-g");
+    if (!g) return;
+    const ns = "http://www.w3.org/2000/svg";
+    const s = 46, n = 3, pts = [];
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+      if (Math.abs(i) + Math.abs(j) <= n) pts.push([i * s, j * s]);
+    }
+    const key = (p) => p.join(",");
+    const set = new Set(pts.map(key));
+    for (const [x, y] of pts) {
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("r", 4);
+      dot.setAttribute("fill", "currentColor"); dot.setAttribute("stroke", "none");
+      g.appendChild(dot);
+      const ring = document.createElementNS(ns, "circle");
+      ring.setAttribute("cx", x); ring.setAttribute("cy", y); ring.setAttribute("r", 12);
+      g.appendChild(ring);
+      for (const [dx, dy] of [[s, 0], [0, s]]) {
+        if (!set.has(key([x + dx, y + dy]))) continue;
+        const e = document.createElementNS(ns, "ellipse");
+        e.setAttribute("cx", x + dx / 2); e.setAttribute("cy", y + dy / 2);
+        e.setAttribute("rx", dx ? s / 2 + 6 : 10); e.setAttribute("ry", dy ? s / 2 + 6 : 10);
+        g.appendChild(e);
+      }
+    }
+    const outer = document.createElementNS(ns, "rect");
+    const r = n * s + 30;
+    outer.setAttribute("x", -r / Math.SQRT2); outer.setAttribute("y", -r / Math.SQRT2);
+    outer.setAttribute("width", r * Math.SQRT2); outer.setAttribute("height", r * Math.SQRT2);
+    outer.setAttribute("rx", 40); outer.setAttribute("transform", "rotate(45)");
+    g.appendChild(outer);
+  })();
+</script>
+</body>
+</html>

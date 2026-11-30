@@ -1,0 +1,242 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* ---- Skip link ---- */
+.skip {
+  position: absolute;
+  top: var(--nv-space-2);
+  left: var(--nv-space-2);
+  z-index: var(--nv-z-overlay);
+  /* Never wider than the screen, even with very large text (it wraps instead). */
+  max-width: calc(100% - 2 * var(--nv-space-2));
+  padding: var(--nv-space-3) var(--nv-space-4);
+  border-radius: var(--nv-radius-sm);
+  background: var(--nv-color-primary);
+  color: var(--nv-color-on-primary);
+  font-family: var(--nv-font-display);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* ---- Prototype ribbon ---- */
+.ribbon {
+  padding: var(--nv-space-2) var(--nv-space-4);
+  background: var(--nv-color-indigo-tint);
+  color: var(--nv-color-ink);
+  font-size: var(--nv-text-sm);
+  line-height: var(--nv-leading-tight);
+  text-align: center;
+}
+
+/* ---- Top bar ---- */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: var(--nv-z-sticky);
+  background: var(--nv-color-canvas);
+  border-bottom: 1px solid var(--nv-color-divider);
+}
+
+.topBarInner {
+  display: flex;
+  align-items: center;
+  gap: var(--nv-space-3);
+  max-width: var(--nv-size-shell);
+  min-height: var(--nv-size-top-bar);
+  margin-inline: auto;
+  padding: var(--nv-space-1) var(--nv-space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-space-2);
+  min-height: var(--nv-size-target-min);
+  min-width: var(--nv-size-target-min);
+  padding-inline: var(--nv-space-1);
+  border-radius: var(--nv-radius-sm);
+  color: var(--nv-color-ink);
+  text-decoration: none;
+}
+
+.wordmark {
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-xl);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Below 1024 px the journey path replaces the wordmark (the mark still links home). */
+@media (max-width: 63.9375em) {
+  .brand[data-has-journey="true"] .wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.journey {
+  flex: 1;
+  min-width: 0;
+}
+
+.flex {
+  flex: 1;
+}
+
+.badge {
+  display: none;
+}
+
+@media (min-width: 37.5em) {
+  .topBarInner {
+    gap: var(--nv-space-5);
+    padding-inline: var(--nv-space-8);
+  }
+}
+
+/* The sample badge joins the top bar from 1024 px; the ribbon labels the prototype below that. */
+@media (min-width: 64em) {
+  .badge {
+    display: block;
+  }
+}
+
+
+/* ---- Content grid ---- */
+.body,
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--nv-space-10);
+  width: 100%;
+  max-width: var(--nv-size-shell);
+  margin-inline: auto;
+}
+
+.body {
+  flex: 1;
+  grid-template-areas:
+    "main"
+    "aside";
+  row-gap: var(--nv-space-10);
+  padding: var(--nv-space-6) var(--nv-space-4) var(--nv-space-10);
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  max-width: var(--nv-size-column);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.aside {
+  grid-area: aside;
+  min-width: 0;
+}
+
+/* Full-bleed screens (welcome): content spans the whole width. */
+.body[data-bleed="true"] {
+  max-width: none;
+  padding: 0;
+}
+
+.body[data-bleed="true"] .main {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+}
+
+/* The bar row is sticky at the bottom of the page and transparent to pointer events
+   outside the bar itself, so it never blocks the side columns on desktop. */
+.barRow {
+  position: sticky;
+  bottom: var(--nv-keyboard-inset, 0px);
+  z-index: var(--nv-z-bar);
+  grid-template-areas: "main";
+  pointer-events: none;
+}
+
+.barSlot {
+  grid-area: main;
+  pointer-events: auto;
+}
+
+@media (min-width: 37.5em) {
+  .body {
+    padding-inline: var(--nv-space-8);
+  }
+
+  .main {
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+@media (min-width: 64em) {
+  .body[data-has-aside="true"],
+  .barRow[data-has-aside="true"] {
+    grid-template-columns: minmax(0, 1fr) var(--nv-size-aside);
+  }
+
+  .body[data-has-aside="true"] {
+    grid-template-areas: "main aside";
+    align-items: start;
+  }
+
+  .barRow {
+    padding-inline: var(--nv-space-8);
+  }
+
+  .barRow[data-has-aside="true"] {
+    grid-template-areas: "main .";
+  }
+
+  .main {
+    margin-inline: 0;
+  }
+
+  .aside {
+    position: sticky;
+    top: calc(var(--nv-size-top-bar) + var(--nv-space-6));
+  }
+
+  /* Desktop: the bar floats as a rounded band over the main column. */
+  .barSlot {
+    max-width: var(--nv-size-column);
+    padding-bottom: var(--nv-space-2);
+  }
+
+  .barSlot [data-nv-fixed="voice-bar"] {
+    border-radius: var(--nv-radius-xl);
+    box-shadow: var(--nv-shadow-bar);
+  }
+}
+
+/* Wide screens: a more generous gap between the reading column and the reference pane. */
+@media (min-width: 80em) {
+  .body,
+  .barRow {
+    column-gap: var(--nv-space-16);
+  }
+}
+
+/* Full-bleed screens never use the aside column (kept last so it wins). */
+.body[data-bleed="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main";
+}

@@ -1,0 +1,140 @@
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-8);
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-3);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nv-space-2) var(--nv-space-3);
+}
+
+.title {
+  font-size: calc(var(--nv-text-3xl) * var(--nv-heading-scale));
+  line-height: var(--nv-leading-heading);
+}
+
+.lede {
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-lg);
+}
+
+.question {
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-xl);
+  font-weight: 600;
+  line-height: var(--nv-leading-heading);
+}
+
+/* Hand-off from Explain to Say it back. */
+.handoff {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nv-space-4);
+  padding-top: var(--nv-space-6);
+  border-top: 1px solid var(--nv-color-divider);
+}
+
+.handoffText {
+  font-size: var(--nv-text-lg);
+}
+
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nv-space-3);
+}
+
+.asideStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-8);
+}
+
+.asideTitle {
+  margin-bottom: var(--nv-space-3);
+  font-size: var(--nv-text-xl);
+}
+
+.understoodList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.understoodItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nv-space-3);
+  font-size: var(--nv-text-md);
+}
+
+.understoodItem svg {
+  color: var(--nv-color-leaf);
+}
+
+.clear {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nv-space-1);
+  padding-top: var(--nv-space-6);
+  border-top: 1px solid var(--nv-color-divider);
+}
+
+.clearNote {
+  padding-inline-start: var(--nv-space-3);
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nv-size-target-min);
+  font-weight: 600;
+}
+
+@media print {
+  .actionsRow,
+  .clear {
+    display: none;
+  }
+}
+
+.withStatus {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--nv-space-1);
+}
+
+/* Always rendered (even when empty) so screen readers announce the message when it appears. */
+.statusText {
+  color: var(--nv-color-leaf);
+  font-size: var(--nv-text-sm);
+}
+
+/* Mock mode: "listen" plays a demonstration sound, and the page says so next to the action. */
+.caption {
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+@media print {
+  .caption {
+    display: none;
+  }
+}

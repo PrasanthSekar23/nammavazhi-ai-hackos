@@ -1,0 +1,53 @@
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.strand {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: currentColor;
+}
+
+/*
+ * The welcome lattice draws itself once, slowly enough to be seen (about 4.5 s): the dots
+ * appear in a sweep, then the strands are traced one after another. It is decoration: the
+ * page is usable at once, and with reduced motion the finished kolam is shown directly.
+ */
+.animated .strand {
+  stroke-dasharray: 1;
+  animation: draw 2000ms var(--nv-ease-draw) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.animated .dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: appear 500ms var(--nv-ease-standard) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

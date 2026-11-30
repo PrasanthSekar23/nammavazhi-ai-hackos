@@ -1,0 +1,313 @@
+/*
+ * Journey content avoids boxes: the explanation is plain text on the canvas, facts and
+ * sources are divided lists, and steps are joined by the path's vertical connector.
+ * The teach-back verdict is the one raised surface.
+ */
+
+/* ---- Turns ---- */
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-2);
+}
+
+/* Speaker labels are quiet: body face, muted. */
+.speaker {
+  font-family: var(--nv-font-text);
+  font-size: var(--nv-text-sm);
+  font-weight: 400;
+  color: var(--nv-color-ink-muted);
+  line-height: var(--nv-leading-tight);
+}
+
+.quote {
+  margin: 0;
+  padding: var(--nv-space-1) 0 var(--nv-space-1) var(--nv-space-4);
+  border-inline-start: 3px solid var(--nv-color-turmeric-strong);
+  font-size: var(--nv-text-xl);
+  line-height: var(--nv-leading-body);
+}
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-4);
+}
+
+.explanation {
+  font-size: var(--nv-text-xl);
+  line-height: var(--nv-leading-body);
+}
+
+/* The last word and its reference never separate across lines. */
+.keep {
+  white-space: nowrap;
+}
+
+/* Fact reference: a small numbered disc, 24 × 24 px (WCAG 2.5.8 minimum). */
+.ref {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-start: 0.2em;
+  padding: 0 0.3rem;
+  border-radius: var(--nv-radius-pill);
+  background: var(--nv-color-indigo-tint);
+  color: var(--nv-color-primary);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-xs);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 0.15em;
+  white-space: normal;
+}
+
+.ref:hover {
+  background: var(--nv-color-primary);
+  color: var(--nv-color-on-primary);
+}
+
+/* ---- Facts: one divided list ---- */
+.factsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nv-space-2) var(--nv-space-3);
+  margin-bottom: var(--nv-space-2);
+}
+
+.factsTitle {
+  /* A long Tamil word may break only when it cannot fit (very large text). */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--nv-text-xl);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nv-space-1) var(--nv-space-3);
+  padding: var(--nv-space-4) 0;
+  border-bottom: 1px solid var(--nv-color-divider);
+  scroll-margin-top: calc(var(--nv-size-top-bar) + var(--nv-space-4));
+}
+
+.fact:target {
+  margin-inline: calc(-1 * var(--nv-space-3));
+  padding-inline: var(--nv-space-3);
+  border-radius: var(--nv-radius-sm);
+  background: var(--nv-color-indigo-tint);
+}
+
+.factNumber {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--nv-color-indigo-tint);
+  color: var(--nv-color-primary);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.factText {
+  font-size: var(--nv-text-md);
+}
+
+.factMeta {
+  grid-column: 2;
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+  line-height: var(--nv-leading-tight);
+}
+
+.factStatus {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-space-2);
+  margin-top: var(--nv-space-1);
+  font-size: var(--nv-text-sm);
+  line-height: var(--nv-leading-tight);
+}
+
+.factStatus svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.factStatus[data-evidence="supported"] {
+  color: var(--nv-color-leaf);
+}
+
+.factStatus[data-evidence="missing"],
+.factStatus[data-evidence="notChecked"] {
+  color: var(--nv-color-ink-muted);
+}
+
+.factStatus[data-evidence="contradicted"] {
+  color: var(--nv-color-primary);
+}
+
+/* ---- Steps: numbered nodes joined like the journey path ---- */
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nv-space-2) var(--nv-space-4);
+  padding-bottom: var(--nv-space-8);
+}
+
+/* Connector from this step's number to the next one. */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(2.5rem + var(--nv-space-2));
+  bottom: var(--nv-space-2);
+  left: calc(1.25rem - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--nv-color-divider);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--nv-color-primary);
+  background: var(--nv-color-canvas);
+  color: var(--nv-color-primary);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-lg);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-space-2);
+  min-width: 0;
+  padding-top: 0.3rem;
+}
+
+.stepTitle {
+  font-size: calc(var(--nv-text-xl) * var(--nv-heading-scale));
+}
+
+.stepDetail {
+  font-size: var(--nv-text-md);
+}
+
+/* Source on the left, "Done" always on the right of its own column. */
+.stepFooter {
+  /* Source and "Done" side by side; stacked when they do not fit (large text, narrow screens). */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--nv-space-2) var(--nv-space-4);
+  margin-top: var(--nv-space-1);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-space-2);
+  min-width: 0;
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+  line-height: var(--nv-leading-tight);
+}
+
+.source svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-space-2);
+  min-height: var(--nv-size-target-min);
+  padding-inline: var(--nv-space-3);
+  border-radius: var(--nv-radius-pill);
+  font-size: var(--nv-text-sm);
+  cursor: pointer;
+}
+
+.done:hover {
+  background: var(--nv-color-leaf-tint);
+}
+
+.done input {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--nv-color-leaf);
+}
+
+/* ---- Sources ---- */
+.sources {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sourceItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--nv-space-1) var(--nv-space-3);
+  padding: var(--nv-space-3) 0;
+  border-bottom: 1px solid var(--nv-color-divider);
+}
+
+.sourceItem > svg {
+  color: var(--nv-color-primary);
+}
+
+.sourceTitle {
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-md);
+  font-weight: 600;
+  line-height: var(--nv-leading-heading);
+}
+
+.sourceMeta {
+  grid-column: 2;
+  color: var(--nv-color-ink-muted);
+  font-size: var(--nv-text-sm);
+}
+
+/* Windows High Contrast: keep the reference pill's outline (its tint background is removed). */
+@media (forced-colors: active) {
+  .ref {
+    border: 1px solid LinkText;
+  }
+}

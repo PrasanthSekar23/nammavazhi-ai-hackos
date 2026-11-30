@@ -1,0 +1,146 @@
+.root {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/*
+ * Language names outside the page's script use tiny name-only subsets of the display face
+ * (1.5 KB Tamil, 2.9 KB Devanagari), so they match the design without downloading the
+ * whole script. System fonts remain the fallback.
+ */
+.foreign:lang(ta) {
+  font-family: var(--nv-font-anek-tamil-names), var(--nv-font-native-system);
+}
+
+.foreign:lang(hi) {
+  font-family: var(--nv-font-anek-devanagari-names), var(--nv-font-native-system);
+}
+
+.foreign:lang(en) {
+  font-family: var(--nv-font-anek-latin), var(--nv-font-native-system);
+}
+
+/* ---- Segmented control (from 600 px) ---- */
+.segmented {
+  display: none;
+}
+
+.segmentList {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border-radius: var(--nv-radius-pill);
+  background: var(--nv-color-surface-sunken);
+  list-style: none;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-space-1);
+  min-height: var(--nv-size-target-min);
+  padding: 0 var(--nv-space-4);
+  border-radius: var(--nv-radius-pill);
+  color: var(--nv-color-ink-muted);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-md);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+  text-decoration: none;
+}
+
+.segment:hover {
+  color: var(--nv-color-ink);
+}
+
+.segment[aria-current="true"] {
+  background: var(--nv-color-surface);
+  color: var(--nv-color-ink);
+  box-shadow: var(--nv-shadow-raise);
+}
+
+.check {
+  width: 1rem;
+  height: 1rem;
+  color: var(--nv-color-leaf);
+}
+
+@media (min-width: 37.5em) {
+  .segmented {
+    display: block;
+  }
+
+  .menuWrap {
+    display: none;
+  }
+}
+
+/* ---- Disclosure menu (phones) ---- */
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-space-2);
+  min-height: var(--nv-size-target-min);
+  padding: 0 var(--nv-space-3);
+  border: 1.5px solid var(--nv-color-border);
+  border-radius: var(--nv-radius-pill);
+  background: var(--nv-color-surface);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-md);
+  font-weight: 600;
+  line-height: var(--nv-leading-tight);
+}
+
+.chevron {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The globe icon gives way to the language name on the narrowest phones. */
+@media (max-width: 24.9375em) {
+  .globe {
+    display: none;
+  }
+}
+
+.menuButton[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--nv-space-2));
+  right: 0;
+  z-index: var(--nv-z-overlay);
+  min-width: 11rem;
+  margin: 0;
+  padding: var(--nv-space-2);
+  border-radius: var(--nv-radius-md);
+  background: var(--nv-color-surface);
+  box-shadow: var(--nv-shadow-bar);
+  list-style: none;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nv-space-3);
+  min-height: var(--nv-size-target-min);
+  padding: 0 var(--nv-space-3);
+  border-radius: var(--nv-radius-sm);
+  color: var(--nv-color-ink);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-text-lg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.menuItem:hover {
+  background: var(--nv-color-surface-sunken);
+}

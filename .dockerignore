@@ -1,0 +1,46 @@
+# Keep the build context small and free of secrets.
+# Environment files: NEVER send real values into the image. Only the template is allowed.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Version control and local tooling
+.git
+.gitattributes
+.claude
+.vscode
+.idea
+
+# Dependencies, caches and build output (rebuilt inside the image)
+node_modules
+.npm-cache
+.next
+out
+build
+*.tsbuildinfo
+next-env.d.ts
+
+# Test and review output (may contain screenshots, traces, synthetic audio)
+test-results
+playwright-report
+blob-report
+coverage
+design-review
+.e2e-fixtures
+tests/fixtures/recordings
+
+# Logs and OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker files themselves are not needed inside the image
+Dockerfile
+docker-compose.yml
+.dockerignore
+.nammavazhi-usage

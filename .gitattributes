@@ -1,0 +1,26 @@
+# Normalise line endings: LF in the repository and working tree for text files,
+# so Windows (CRLF) checkouts do not create noisy diffs.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets — never touch line endings or diff as text.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.wav  binary
+*.mp3  binary
+*.m4a  binary
+*.ogg  binary
+*.opus binary
+*.webm binary
+*.zip  binary
+*.woff2 binary
+*.woff  binary
+*.ttf   binary

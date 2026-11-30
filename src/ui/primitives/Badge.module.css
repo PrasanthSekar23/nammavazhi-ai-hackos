@@ -1,0 +1,31 @@
+/* Badges are quiet labels: body face at 400, so headings keep the weight. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: var(--nv-space-1) var(--nv-space-3);
+  border-radius: var(--nv-radius-xs);
+  font-family: var(--nv-font-text);
+  font-size: var(--nv-text-sm);
+  font-weight: 400;
+  line-height: var(--nv-leading-tight);
+  /* A long single word (e.g. Tamil "unverified") may break rather than overflow at large text sizes. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.sample,
+.mock {
+  background: var(--nv-color-indigo-tint);
+  color: var(--nv-color-primary);
+}
+
+.draft {
+  background: var(--nv-color-surface-sunken);
+  color: var(--nv-color-ink);
+}
+
+.live {
+  background: var(--nv-color-leaf-tint);
+  color: var(--nv-color-leaf);
+}
